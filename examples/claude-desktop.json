@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "radarward": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://radarward.com/api/mcp",
+        "--header",
+        "Authorization:${RADARWARD_AUTH}"
+      ],
+      "env": {
+        "RADARWARD_AUTH": "Bearer <YOUR_RADARWARD_API_KEY>"
+      }
+    }
+  }
+}
