@@ -34,6 +34,8 @@ Radarwardbot yalnızca sahipliği doğrulanmış siteleri tarar ve robots.txt ku
 
 Henüz hesabınız yok mu? Ücretsiz ve anahtarsız [radarward-skills](https://github.com/Radarwardbot/radarward-skills) ajanınızdan tek seferlik kontrol çalıştırır.
 
+Terminalden ya da CI üzerinden tek seferlik, anahtarsız kontrol için açık kaynak [radarward-check](https://github.com/Radarwardbot/radarward-check) aracını kullanın.
+
 ## Hızlı başlangıç
 
 1. Radarward panelinde [**Entegrasyonlar**](https://radarward.com/panel/entegrasyonlar) sayfasını açın. Hesabın sahibi ya da yöneticisi olmanız gerekir.

@@ -34,6 +34,8 @@ Radarwardbot scans only sites whose ownership is verified, and it follows robots
 
 No account yet? The free, keyless [radarward-skills](https://github.com/Radarwardbot/radarward-skills) runs a one-time check from your agent.
 
+For a one-time, keyless check from your terminal or CI, use the open-source [radarward-check](https://github.com/Radarwardbot/radarward-check).
+
 ## Quick start
 
 1. In the Radarward panel, open [**Entegrasyonlar** (Integrations)](https://radarward.com/panel/entegrasyonlar). You need to be an account owner or admin.
