@@ -243,7 +243,7 @@ Paneldeki WordPress bölümünün uyguladığı düzeltmelerin aynısını yapar
 | --- | --- | --- | --- | --- |
 | `edit_wordpress_meta` | Pro | Bir sayfanın başlığını, meta açıklamasını ya da ikisini değiştirir | Evet | `{"siteId":"SITE_ID","url":"https://example.com/vase","title":"Handmade ceramic vase"}` |
 | `edit_wordpress_image_alt` | Pro | Ortam kütüphanesindeki bir görselin alt metnini yazar | Evet | `{"siteId":"SITE_ID","url":"https://example.com/wp-content/uploads/vase.jpg","alt":"Blue ceramic vase"}` |
-| `add_wordpress_redirect` | Pro | Kalıcı (301) yönlendirme ekler. İki adres de aynı sitede olmalıdır | Evet | `{"siteId":"SITE_ID","from":"https://example.com/old","to":"https://example.com/new"}` |
+| `add_wordpress_redirect` | Pro | Kalıcı (301) yönlendirme ekler. İki adres de aynı sitede olmalıdır; tam adres ya da `/` ile başlayan yol yazılabilir | Evet | `{"siteId":"SITE_ID","from":"https://example.com/old","to":"https://example.com/new"}` |
 | `enable_wordpress_security_headers` | Pro | Temel güvenlik başlıklarını açar | Evet | `{"siteId":"SITE_ID"}` |
 | `enable_wordpress_search_visibility` | Pro | WordPress'in arama motorlarını engelleyen ayarını kaldırır | Evet | `{"siteId":"SITE_ID"}` |
 | `update_wordpress_component` | Pro | Güncelleme bekleyen eklenti ya da temayı günceller (`type`: `plugin`, `theme`). Site hata verirse eski sürüm geri yüklenir | 14 gün içinde | `{"siteId":"SITE_ID","type":"plugin","slug":"PLUGIN_SLUG"}` |
@@ -282,9 +282,11 @@ MCP'de panelle aynı paket sınırları geçerlidir. Kendi sınırlarınızı ve
 | Zamanlanmış tam tarama | Haftalık | Günlük | Günlük | Günlük |
 | Erişim kontrolü | 5 dakikada bir | Her dakika | Her dakika | Her dakika |
 | Site başına zamanlanmış görev | Yok | 3 | 10 | Özel |
-| Site başına yapay zekâ görünürlük sorusu | Yok | Eklentiyle 5 | 10 | Özel |
-| Site başına yapay zekâ rakip karşılaştırması | Yok | Eklentiyle 3 | 5 | Özel |
+| Site başına yapay zekâ görünürlük sorusu | Yok | Eklentiyle 10 | 25 | Özel |
+| Site başına yapay zekâ rakip karşılaştırması | Yok | Eklentiyle 5 | 10 | Özel |
 | Geçmiş | 30 gün | 1 yıl | 2 yıl | Özel |
+
+"Ek görünürlük sorusu" eklentisi bu sınırlara site başına 10 soru ve 5 rakip ekler. Pro'da yapay zekâ görünürlüğü derin analizi eklentisi de gerekir.
 
 Gelişmiş araçlarının bir kısmı Pro'da eklentiyle de açılır: yapay zekâ görünürlüğü derin analizi, yapay zekâ içerik planı, WordPress koruma paketi ya da teklif denetimi için ajans paketi. 7 günlük ücretsiz deneme Temel paketin sınırlarıyla çalışır; MCP'yi içermez.
 

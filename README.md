@@ -243,7 +243,7 @@ These apply the same fixes as the WordPress section of the panel. They need an *
 | --- | --- | --- | --- | --- |
 | `edit_wordpress_meta` | Pro | Changes the title, the meta description, or both, of a page | Yes | `{"siteId":"SITE_ID","url":"https://example.com/vase","title":"Handmade ceramic vase"}` |
 | `edit_wordpress_image_alt` | Pro | Writes the alt text of an image in the media library | Yes | `{"siteId":"SITE_ID","url":"https://example.com/wp-content/uploads/vase.jpg","alt":"Blue ceramic vase"}` |
-| `add_wordpress_redirect` | Pro | Adds a permanent (301) redirect. Both addresses must be on the same site | Yes | `{"siteId":"SITE_ID","from":"https://example.com/old","to":"https://example.com/new"}` |
+| `add_wordpress_redirect` | Pro | Adds a permanent (301) redirect. Both addresses must be on the same site; a full URL or a path starting with `/` works | Yes | `{"siteId":"SITE_ID","from":"https://example.com/old","to":"https://example.com/new"}` |
 | `enable_wordpress_security_headers` | Pro | Turns on the basic security headers | Yes | `{"siteId":"SITE_ID"}` |
 | `enable_wordpress_search_visibility` | Pro | Removes the WordPress setting that blocks search engines | Yes | `{"siteId":"SITE_ID"}` |
 | `update_wordpress_component` | Pro | Updates a plugin or theme (`type`: `plugin`, `theme`) that has an update waiting. If the site breaks, the old version is restored | Within 14 days | `{"siteId":"SITE_ID","type":"plugin","slug":"PLUGIN_SLUG"}` |
@@ -282,9 +282,11 @@ MCP applies the same plan limits as the panel. `get_account` returns your own li
 | Scheduled full scan | Weekly | Daily | Daily | Daily |
 | Uptime check | Every 5 minutes | Every minute | Every minute | Every minute |
 | Heartbeats per site | None | 3 | 10 | Custom |
-| AI visibility questions per site | None | 5 with add-on | 10 | Custom |
-| AI visibility rivals per site | None | 3 with add-on | 5 | Custom |
+| AI visibility questions per site | None | 10 with add-on | 25 | Custom |
+| AI visibility rivals per site | None | 5 with add-on | 10 | Custom |
 | History | 30 days | 1 year | 2 years | Custom |
+
+The "Ek görünürlük sorusu" (extra visibility questions) add-on adds 10 questions and 5 rivals per site to these limits. On Pro it also needs the AI visibility deep analysis add-on.
 
 Some Advanced tools also open on Pro with an add-on: AI visibility deep analysis, AI content plan, the WordPress protection pack, or the white-label agency pack for prospect audits. The 7-day free trial uses the Basic limits, so it does not include MCP.
 
