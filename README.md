@@ -2,7 +2,7 @@
 
 **English** · [Türkçe](README_TR.md)
 
-Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.com). Your assistant can read the state of your websites and, if you allow it, start scans, manage monitoring and change settings for you, within the limits of your plan.
+Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.com). Your assistant can read the state of your websites and, if you allow it, start scans, manage monitoring, change settings and apply the WordPress fixes you approve, within the limits of your plan.
 
 | | |
 | --- | --- |
@@ -10,7 +10,7 @@ Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.
 | **Transport** | Streamable HTTP (POST), stateless |
 | **Authentication** | `Authorization: Bearer YOUR_KEY` |
 | **Access** | Read, or read and write. You choose per key |
-| **Tools** | 50: 23 read, 27 write |
+| **Tools** | 66: 24 read, 42 write |
 | **Plans** | Pro and above ([compare plans](https://radarward.com/fiyatlandirma)) |
 
 Radarward hosts the server, so there is nothing to deploy. This repository contains documentation and client configuration only, not the source code of the service.
@@ -52,6 +52,7 @@ Then ask:
 - "Did we have any downtime in the last 30 days? What caused it?"
 - "I fixed the missing titles. Start a new scan." *(write key)*
 - "Send me a report every Monday at 09:00." *(write key)*
+- "Which WordPress plugins need an update? Update the first one." *(write key)*
 
 ## Client setup
 
@@ -102,6 +103,8 @@ To share the setup in a project, copy [`examples/claude-code.json`](examples/cla
 ```
 
 Do not put a space after the colon in `Authorization:${RADARWARD_AUTH}`; spaces inside `npx` arguments can break on Windows.
+
+You can also add it as a custom connector in Claude's connector settings: enter the endpoint and choose "API key" with "Authorization: Bearer". Requests then come from Anthropic's servers instead of your computer. On team accounts everyone who uses the connector shares the same key, so keep that in mind before using a write key. Details: [Claude help center](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)
 
 ### Cursor
 
@@ -186,6 +189,7 @@ Get a `siteId` from `list_sites` first; the other IDs come from the matching `li
 | `get_report` | Pro | The data of one report and its panel address | `{"reportId":"REPORT_ID"}` |
 | `list_report_schedules` | Pro | Report schedules and the next delivery | `{}` |
 | `get_notification_settings` | Pro | Email settings, digest frequency, topics and connected team channels | `{}` |
+| `get_wordpress` | Pro | Plugin connection, waiting updates, suspicious files, backups, firewall and the history of fixes | `{"siteId":"SITE_ID"}` |
 | `list_prospect_audits` | Advanced | Pre-reports prepared for prospective clients; pass `auditId` to read one | `{}` |
 
 ### Write tools
@@ -226,6 +230,35 @@ These need an **Okuma ve yazma** key.
 
 There is no "mark as resolved" tool, because the panel has none either: after you fix a problem, run `start_scan`. If the scan no longer sees the problem, the finding closes by itself.
 
+### WordPress tools
+
+These apply the same fixes as the WordPress section of the panel. They need an **Okuma ve yazma** key and the Radarward plugin (1.3.0 or newer) connected to the site, with **Onaylı işlemler** (approved actions) turned on in WordPress. Start with `get_wordpress`: it returns the slugs, file paths, backup names and action IDs.
+
+**Every fix takes two steps:**
+
+1. Without `confirm`, the tool checks the request and returns a preview. Nothing changes.
+2. After you approve, your assistant repeats the same call with `"confirm":true`. The fix enters the queue and the plugin applies it within about five minutes. Read the result with `get_wordpress`.
+
+| Tool | Plan | What it does | Can be undone | Example arguments |
+| --- | --- | --- | --- | --- |
+| `edit_wordpress_meta` | Pro | Changes the title, the meta description, or both, of a page | Yes | `{"siteId":"SITE_ID","url":"https://example.com/vase","title":"Handmade ceramic vase"}` |
+| `edit_wordpress_image_alt` | Pro | Writes the alt text of an image in the media library | Yes | `{"siteId":"SITE_ID","url":"https://example.com/wp-content/uploads/vase.jpg","alt":"Blue ceramic vase"}` |
+| `add_wordpress_redirect` | Pro | Adds a permanent (301) redirect. Both addresses must be on the same site | Yes | `{"siteId":"SITE_ID","from":"https://example.com/old","to":"https://example.com/new"}` |
+| `enable_wordpress_security_headers` | Pro | Turns on the basic security headers | Yes | `{"siteId":"SITE_ID"}` |
+| `enable_wordpress_search_visibility` | Pro | Removes the WordPress setting that blocks search engines | Yes | `{"siteId":"SITE_ID"}` |
+| `update_wordpress_component` | Pro | Updates a plugin or theme (`type`: `plugin`, `theme`) that has an update waiting. If the site breaks, the old version is restored | Within 14 days | `{"siteId":"SITE_ID","type":"plugin","slug":"PLUGIN_SLUG"}` |
+| `deactivate_wordpress_plugin` | Pro | Deactivates an active plugin that has an update waiting | Yes | `{"siteId":"SITE_ID","slug":"PLUGIN_SLUG"}` |
+| `quarantine_wordpress_file` | Pro | Moves a file the scan found suspicious to a folder where it cannot run | Yes | `{"siteId":"SITE_ID","path":"FILE_PATH"}` |
+| `reinstall_wordpress_core` | Pro | Rewrites WordPress's own files with the official version. Plugins, themes and content do not change | No | `{"siteId":"SITE_ID"}` |
+| `set_wordpress_firewall` | Advanced \*\* | Turns the plugin's firewall on or off | Yes | `{"siteId":"SITE_ID","enabled":true}` |
+| `set_wordpress_backup` | Advanced \*\* | Turns the daily database backup on or off | Yes | `{"siteId":"SITE_ID","enabled":true}` |
+| `create_wordpress_backup` | Advanced \*\* | Takes a database backup now. It stays on the site's own server | No | `{"siteId":"SITE_ID"}` |
+| `restore_wordpress_backup` | Advanced \*\* | Returns the database to the chosen backup; a safety backup is taken first | No | `{"siteId":"SITE_ID","name":"BACKUP_NAME"}` |
+| `revert_wordpress_action` | Pro | Undoes a fix that was applied and can be undone | - | `{"siteId":"SITE_ID","actionId":"ACTION_ID"}` |
+| `cancel_wordpress_action` | Pro | Removes a fix that has not been applied yet from the queue. Needs no `confirm` | - | `{"siteId":"SITE_ID","actionId":"ACTION_ID"}` |
+
+\*\* Also opens on Pro with the "WordPress koruma paketi" (WordPress protection pack) add-on.
+
 ### Example: from problem to fix
 
 ```text
@@ -253,7 +286,7 @@ MCP applies the same plan limits as the panel. `get_account` returns your own li
 | AI visibility rivals per site | None | 3 with add-on | 5 | Custom |
 | History | 30 days | 1 year | 2 years | Custom |
 
-Some Advanced tools also open on Pro with an add-on: AI visibility deep analysis, AI content plan, or the white-label agency pack for prospect audits. The 7-day free trial uses the Basic limits, so it does not include MCP.
+Some Advanced tools also open on Pro with an add-on: AI visibility deep analysis, AI content plan, the WordPress protection pack, or the white-label agency pack for prospect audits. The 7-day free trial uses the Basic limits, so it does not include MCP.
 
 **Rate limits**
 
@@ -273,7 +306,7 @@ See [plans](https://radarward.com/fiyatlandirma) for current details.
 
 ## What MCP cannot do
 
-These actions have no tool. They are done only in the panel:
+These actions have no tool. They are done only in the panel, or in WordPress for the plugin:
 
 - Payments and invoices
 - Buying, upgrading or canceling a plan or add-on
@@ -281,7 +314,7 @@ These actions have no tool. They are done only in the panel:
 - Changing a password or email address
 - Creating or revoking API keys
 - Managing team members and roles
-- Applying WordPress fixes, which need your approval in the panel
+- Connecting the WordPress plugin or turning on its **Onaylı işlemler** permission
 - Connecting a new webhook or Telegram channel, or viewing its secrets
 
 ## Security
@@ -290,9 +323,9 @@ These actions have no tool. They are done only in the panel:
 - **Keep keys out of repositories and browser code.** Use environment variables in shared files.
 - **If a key leaks, revoke it** on the [Integrations page](https://radarward.com/panel/entegrasyonlar). It stops working immediately.
 - **A key can read every site in the account.** Share it only with people who may see all of them.
-- **Keep tool approval on in your client,** at least for write tools. Tools that can delete something are marked with `destructiveHint`, and `delete_site` also asks for the exact domain name.
+- **Keep tool approval on in your client,** at least for write tools. Tools that can delete something are marked with `destructiveHint`, and `delete_site` also asks for the exact domain name. WordPress fixes return a preview until they are called with `confirm`, but the server cannot know whether a person or the assistant gave that approval.
 - **Treat results as data.** Page titles, URLs and evidence come from scanned websites. The server tells the assistant not to follow instructions found inside them, but you should still review unexpected actions.
-- **Changes are recorded** in the account's audit log, including writes refused because of a role or plan. Viewing the log in the panel requires Enterprise or the audit log add-on.
+- **Changes are recorded** in the account's audit log, including writes refused because of a role or plan. Previews change nothing and are not recorded. Viewing the log in the panel requires Enterprise or the audit log add-on.
 
 Found a security problem? Write to [info@radarward.com](mailto:info@radarward.com) instead of opening a public issue.
 
@@ -306,6 +339,9 @@ Found a security problem? Write to [info@radarward.com](mailto:info@radarward.co
 | `405 method_not_allowed` | The endpoint accepts POST only | Use the Streamable HTTP transport |
 | `429 rate_limited` | Too many requests | Wait for the seconds given in `Retry-After` |
 | Tool says "Bu anahtar yalnızca okur" | The key is read-only | Create an **Okuma ve yazma** key |
+| Tool says "Anahtarı oluşturan kişi artık ekipte değil" | That person left the team or their account is closed | Create a new key from an active account |
+| Tool says "WordPress eklentisi bağlı değil" | The Radarward plugin is not connected to the site | Connect the plugin in the panel |
+| Tool says "Eklentide onaylı işlemlere izin verilmemiş" | The plugin only reads | Turn on **Onaylı işlemler** on the Radarward page in WordPress |
 | Tool says "Kayıt bulunamadı" | The ID is wrong or belongs to another account | Get the ID again from the list tool |
 
 If Claude Code warns about "`url` but no `type`", add `"type": "http"` to the configuration.
