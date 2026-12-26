@@ -1,0 +1,3 @@
+[mcp_servers.radarward]
+url = "https://radarward.com/api/mcp"
+bearer_token_env_var = "RADARWARD_API_KEY"

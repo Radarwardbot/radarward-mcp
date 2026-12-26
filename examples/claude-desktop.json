@@ -10,7 +10,7 @@
         "Authorization:${RADARWARD_AUTH}"
       ],
       "env": {
-        "RADARWARD_AUTH": "Bearer <YOUR_RADARWARD_API_KEY>"
+        "RADARWARD_AUTH": "Bearer YOUR_KEY"
       }
     }
   }

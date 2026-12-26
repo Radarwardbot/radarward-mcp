@@ -3,7 +3,7 @@
     "radarward": {
       "url": "https://radarward.com/api/mcp",
       "headers": {
-        "Authorization": "Bearer <YOUR_RADARWARD_API_KEY>"
+        "Authorization": "Bearer YOUR_KEY"
       }
     }
   }
