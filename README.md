@@ -9,7 +9,7 @@ Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.
 | **Authentication** | `Authorization: Bearer YOUR_KEY` |
 | **Access** | Read, or read and write. You choose per key |
 | **Tools** | 66: 24 read, 42 write |
-| **Availability** | [On request](#availability-and-limits) |
+| **Availability** | Free on every plan. [Write access available on request](#availability-and-limits) |
 
 Radarward hosts the server, so there is nothing to deploy. This repository contains documentation and client configuration only, not the source code of the service.
 
@@ -36,8 +36,8 @@ For a one-time, keyless check from your terminal or CI, use the open-source [rad
 
 ## Quick start
 
-1. [Log in](https://radarward.com/login) and open the Integrations page. You need to be an account owner or admin, and MCP has to be [enabled for your account](#availability-and-limits).
-2. Create an API key and choose its access: **Read only**, or **Read and write**.
+1. [Log in](https://radarward.com/login) and open the Integrations page. You need to be an account owner or admin. MCP is free on every plan.
+2. Create an API key and choose its access: **Read only**, or **Read and write**. Write access is [available on request](#availability-and-limits).
 3. Copy the key right away. It is shown only once.
 4. Connect your client. For Claude Code:
 
@@ -153,7 +153,8 @@ curl https://radarward.com/api/mcp \
 | **Read and write** | Yes | Yes |
 | Any key created before write access launched on 26 December 2026 | Yes | No |
 
-- **Existing keys stay read-only on MCP.** To write, create a new **Read and write** key in the dashboard and replace the old one in your client.
+- **Reading is free on every plan. Write access is [available on request](#availability-and-limits).**
+- **Existing keys stay read-only on MCP.** Once write access is open on your account, create a new **Read and write** key in the dashboard and replace the old one in your client.
 - A write key acts on behalf of the person who created it, with that person's *current* role. If they leave the team or their account is closed, the key can no longer write.
 - Owners and admins can use every write tool. Members cannot delete sites or change notifications.
 
@@ -161,7 +162,7 @@ curl https://radarward.com/api/mcp \
 
 Get a `siteId` from `list_sites` first; the other IDs come from the matching `list_` or `get_` tool. The last column shows example arguments. Your client fills these in, so you can simply ask in plain language.
 
-Which tools you can use depends on the features enabled for your account. If a tool is not enabled, it returns a message that says so.
+MCP and the read API are free on every plan, and write access is available on request. A few tools belong to a feature that has to be enabled for your account, such as WordPress or heartbeat monitoring. If a tool is not enabled, it returns a message that says so.
 
 ### Read tools
 
@@ -194,7 +195,7 @@ Which tools you can use depends on the features enabled for your account. If a t
 
 ### Write tools
 
-These need a **Read and write** key.
+These need a **Read and write** key. Write access is [available on request](#availability-and-limits).
 
 | Tool | What it does | Example arguments |
 | --- | --- | --- |
@@ -273,7 +274,7 @@ Radarward is free. The free plan includes:
 | :---: | :---: | :---: | :---: | :---: |
 | 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 30 days |
 
-MCP is an advanced feature, available on request, and so are higher limits. To ask for access, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
+MCP and the read API are free on every plan. Write access (the MCP write tools and the REST write endpoints) and higher limits are available on request. To ask for them, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
 MCP applies the same limits as the dashboard. `get_account` returns the limits and usage of your account.
 
@@ -285,7 +286,7 @@ MCP applies the same limits as the dashboard. `get_account` returns the limits a
 - Manual scans: 1 per hour and 5 per day for each site
 - Reports, AI writing, test notifications and verification checks share their limits with the dashboard
 
-When a limit blocks a call, or a feature is not enabled for your account, the tool returns a clear message instead of failing silently. Some server messages are not in English yet; your assistant can explain them in your language.
+When a limit blocks a call, or a feature is not enabled for your account, the tool returns a clear message instead of failing silently.
 
 ## What MCP cannot do
 
@@ -316,11 +317,11 @@ Found a security problem? Write to [info@radarward.com](mailto:info@radarward.co
 | Response | Cause | What to do |
 | --- | --- | --- |
 | `401 unauthorized` | The key is missing, wrong or revoked | Check that the header starts with `Bearer ` and the placeholder is gone |
-| `403 feature_locked` | MCP is not enabled for your account | [Request access](#availability-and-limits) |
+| `403 feature_locked` | The request needs a feature that is not enabled for your account. MCP itself is free on every plan | [Ask for the feature](#availability-and-limits) |
 | Any other `403` | The key or the account does not have access | Check the access of the key in the dashboard. If that does not help, write to [info@radarward.com](mailto:info@radarward.com) |
 | `405 method_not_allowed` | The endpoint accepts POST only | Use the Streamable HTTP transport |
 | `429 rate_limited` | Too many requests | Wait for the seconds given in `Retry-After` |
-| Tool says that the key can only read | The key is read-only | Create a **Read and write** key |
+| Tool says that the key can only read | The key is read-only | [Request write access](#availability-and-limits) if you do not have it yet, then create a **Read and write** key |
 | Tool says that the person who created the key is no longer on the team | That person left the team or their account is closed | Create a new key from an active account |
 | Tool says that the WordPress plugin is not connected | The Radarward plugin is not connected to the site | Connect the plugin in the dashboard |
 | Tool says that approved actions are not allowed in the plugin | The plugin only reads | Turn on **Approved actions** on the Radarward page in WordPress |
