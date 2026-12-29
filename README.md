@@ -1,8 +1,6 @@
 # Radarward MCP
 
-**English** · [Türkçe](README_TR.md)
-
-Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.com). Your assistant can read the state of your websites and, if you allow it, start scans, manage monitoring, change settings and apply the WordPress fixes you approve, within the limits of your plan.
+Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.com). Your assistant can read the state of your websites and, if you allow it, start scans, manage monitoring, change settings and apply the WordPress fixes you approve.
 
 | | |
 | --- | --- |
@@ -11,13 +9,13 @@ Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.
 | **Authentication** | `Authorization: Bearer YOUR_KEY` |
 | **Access** | Read, or read and write. You choose per key |
 | **Tools** | 66: 24 read, 42 write |
-| **Plans** | Pro and above ([compare plans](https://radarward.com/fiyatlandirma)) |
+| **Availability** | [On request](#availability-and-limits) |
 
 Radarward hosts the server, so there is nothing to deploy. This repository contains documentation and client configuration only, not the source code of the service.
 
-> The Radarward website, panel and server messages are currently in Turkish. Your assistant can answer you in any language.
+> For everything else about Radarward, including documentation, roadmap and feedback, see the [main repository](https://github.com/Radarwardbot/radarward).
 
-**Contents:** [What is Radarward?](#what-is-radarward) · [Quick start](#quick-start) · [Client setup](#client-setup) · [Key scopes](#key-scopes) · [Tools](#tools) · [Plans and limits](#plans-and-limits) · [What MCP cannot do](#what-mcp-cannot-do) · [Security](#security) · [Troubleshooting](#troubleshooting)
+**Contents:** [What is Radarward?](#what-is-radarward) · [Quick start](#quick-start) · [Client setup](#client-setup) · [Key scopes](#key-scopes) · [Tools](#tools) · [Availability and limits](#availability-and-limits) · [What MCP cannot do](#what-mcp-cannot-do) · [Security](#security) · [Troubleshooting](#troubleshooting)
 
 ## What is Radarward?
 
@@ -28,7 +26,7 @@ Radarward hosts the server, so there is nothing to deploy. This repository conta
 - **Security:** passive checks of HTTPS, security headers, cookies, email DNS records and known vulnerabilities
 - **Speed:** mobile speed score and Core Web Vitals
 - **AI search visibility:** AI crawler access, llms.txt, and whether AI answers mention your brand
-- **Reports and alerts:** scheduled reports, email digests and team channels
+- **Reports and alerts:** scheduled reports, email digests, Telegram and webhooks
 
 Radarwardbot scans only sites whose ownership is verified, and it follows robots.txt.
 
@@ -38,8 +36,8 @@ For a one-time, keyless check from your terminal or CI, use the open-source [rad
 
 ## Quick start
 
-1. In the Radarward panel, open [**Entegrasyonlar** (Integrations)](https://radarward.com/panel/entegrasyonlar). You need to be an account owner or admin.
-2. Create an API key. Under **Erişim** (Access), choose **Yalnızca okuma** (read only) or **Okuma ve yazma** (read and write).
+1. [Log in](https://radarward.com/login) and open the Integrations page. You need to be an account owner or admin, and MCP has to be [enabled for your account](#availability-and-limits).
+2. Create an API key and choose its access: **Read only**, or **Read and write**.
 3. Copy the key right away. It is shown only once.
 4. Connect your client. For Claude Code:
 
@@ -151,11 +149,11 @@ curl https://radarward.com/api/mcp \
 
 | Key | Read tools | Write tools |
 | --- | --- | --- |
-| **Yalnızca okuma** (read only) | Yes | No |
-| **Okuma ve yazma** (read and write) | Yes | Yes |
+| **Read only** | Yes | No |
+| **Read and write** | Yes | Yes |
 | Any key created before write access launched on 26 December 2026 | Yes | No |
 
-- **Existing keys stay read-only on MCP.** To write, create a new **Okuma ve yazma** key in the panel and replace the old one in your client.
+- **Existing keys stay read-only on MCP.** To write, create a new **Read and write** key in the dashboard and replace the old one in your client.
 - A write key acts on behalf of the person who created it, with that person's *current* role. If they leave the team or their account is closed, the key can no longer write.
 - Owners and admins can use every write tool. Members cannot delete sites or change notifications.
 
@@ -163,103 +161,99 @@ curl https://radarward.com/api/mcp \
 
 Get a `siteId` from `list_sites` first; the other IDs come from the matching `list_` or `get_` tool. The last column shows example arguments. Your client fills these in, so you can simply ask in plain language.
 
-**Plan** is the lowest plan that includes the tool. "Advanced" is called **Gelişmiş** in the panel.
+Which tools you can use depends on the features enabled for your account. If a tool is not enabled, it returns a message that says so.
 
 ### Read tools
 
-| Tool | Plan | What it returns | Example arguments |
-| --- | --- | --- | --- |
-| `get_account` | Pro | Your plan, limits, this month's usage and what this key may do | `{}` |
-| `list_sites` | Pro | All sites in the account with state, health score and last check time | `{}` |
-| `get_site_status` | Pro | Uptime state, health score, 30-day score history, open findings by severity | `{"siteId":"SITE_ID"}` |
-| `get_verification` | Pro | Ownership verification status and instructions (DNS record, meta tag, file) | `{"siteId":"SITE_ID"}` |
-| `list_scans` | Pro | Recent scans, whether one is running, and why the score changed | `{"siteId":"SITE_ID"}` |
-| `get_action_plan` | Pro | Most important open issues in priority order, with score impact and a ready fix | `{"siteId":"SITE_ID","limit":5}` |
-| `list_findings` | Pro | Findings by severity, 100 per page. Filter by `severity` and `status` (`open`, `ignored`, `fixed`) | `{"siteId":"SITE_ID","severity":"critical","status":"open"}` |
-| `get_finding` | Pro | Explanation, fix, affected URLs, evidence and, if written, the site-specific guide | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
-| `list_changes` | Pro | Changes between scans in page tags, robots.txt and the sitemap | `{"siteId":"SITE_ID"}` |
-| `get_uptime_history` | Pro | Last check, 1/7/30-day uptime, recent incidents and their causes | `{"siteId":"SITE_ID"}` |
-| `get_performance` | Pro | Latest speed measurement, Core Web Vitals and history | `{"siteId":"SITE_ID"}` |
-| `get_security` | Pro | SSL certificate, security headers, email DNS records, known vulnerabilities, external resources | `{"siteId":"SITE_ID"}` |
-| `get_ai_access` | Pro | Which AI crawlers can read the site, llms.txt status and a ready llms.txt draft | `{"siteId":"SITE_ID"}` |
-| `get_ai_report` | Pro \* | A previously written AI report. `kind`: `summary`, `refresh`, `visibility`, `plan` | `{"siteId":"SITE_ID","kind":"summary"}` |
-| `get_ai_visibility` | Advanced | Tracked questions, answers that mention your brand, rival ranking and sources | `{"siteId":"SITE_ID"}` |
-| `list_heartbeats` | Pro | Scheduled jobs being watched: status, last ping, next expected ping | `{"siteId":"SITE_ID"}` |
-| `list_competitors` | Pro | Tracked competitor pages and the changes seen on them | `{"siteId":"SITE_ID"}` |
-| `get_log_analysis` | Pro | Search bot visits from the latest server log uploaded in the panel | `{"siteId":"SITE_ID"}` |
-| `list_reports` | Pro | Prepared reports, newest first | `{"page":1}` |
-| `get_report` | Pro | The data of one report and its panel address | `{"reportId":"REPORT_ID"}` |
-| `list_report_schedules` | Pro | Report schedules and the next delivery | `{}` |
-| `get_notification_settings` | Pro | Email settings, digest frequency, topics and connected team channels | `{}` |
-| `get_wordpress` | Pro | Plugin connection, waiting updates, suspicious files, backups, firewall and the history of fixes | `{"siteId":"SITE_ID"}` |
-| `list_prospect_audits` | Advanced | Pre-reports prepared for prospective clients; pass `auditId` to read one | `{}` |
+| Tool | What it returns | Example arguments |
+| --- | --- | --- |
+| `get_account` | Your account's limits, this month's usage and what this key may do | `{}` |
+| `list_sites` | All sites in the account with state, health score and last check time | `{}` |
+| `get_site_status` | Uptime state, health score, 30-day score history, open findings by severity | `{"siteId":"SITE_ID"}` |
+| `get_verification` | Ownership verification status and instructions (DNS record, meta tag, file) | `{"siteId":"SITE_ID"}` |
+| `list_scans` | Recent scans, whether one is running, and why the score changed | `{"siteId":"SITE_ID"}` |
+| `get_action_plan` | Most important open issues in priority order, with score impact and a ready fix | `{"siteId":"SITE_ID","limit":5}` |
+| `list_findings` | Findings by severity, 100 per page. Filter by `severity` and `status` (`open`, `ignored`, `fixed`) | `{"siteId":"SITE_ID","severity":"critical","status":"open"}` |
+| `get_finding` | Explanation, fix, affected URLs, evidence and, if written, the site-specific guide | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
+| `list_changes` | Changes between scans in page tags, robots.txt and the sitemap | `{"siteId":"SITE_ID"}` |
+| `get_uptime_history` | Last check, 1/7/30-day uptime, recent incidents and their causes | `{"siteId":"SITE_ID"}` |
+| `get_performance` | Latest speed measurement, Core Web Vitals and history | `{"siteId":"SITE_ID"}` |
+| `get_security` | SSL certificate, security headers, email DNS records, known vulnerabilities, external resources | `{"siteId":"SITE_ID"}` |
+| `get_ai_access` | Which AI crawlers can read the site, llms.txt status and a ready llms.txt draft | `{"siteId":"SITE_ID"}` |
+| `get_ai_report` | A previously written AI report. `kind`: `summary`, `refresh`, `visibility`, `plan` | `{"siteId":"SITE_ID","kind":"summary"}` |
+| `get_ai_visibility` | Tracked questions, answers that mention your brand, rival ranking and sources | `{"siteId":"SITE_ID"}` |
+| `list_heartbeats` | Scheduled jobs being watched: status, last ping, next expected ping | `{"siteId":"SITE_ID"}` |
+| `list_competitors` | Tracked competitor pages and the changes seen on them | `{"siteId":"SITE_ID"}` |
+| `get_log_analysis` | Search bot visits from the latest server log uploaded in the dashboard | `{"siteId":"SITE_ID"}` |
+| `list_reports` | Prepared reports, newest first | `{"page":1}` |
+| `get_report` | The data of one report and its dashboard address | `{"reportId":"REPORT_ID"}` |
+| `list_report_schedules` | Report schedules and the next delivery | `{}` |
+| `get_notification_settings` | Email settings, digest frequency, topics and connected team channels | `{}` |
+| `get_wordpress` | Plugin connection, waiting updates, suspicious files, backups, firewall and the history of fixes | `{"siteId":"SITE_ID"}` |
+| `list_prospect_audits` | Pre-reports prepared for prospective clients; pass `auditId` to read one | `{}` |
 
 ### Write tools
 
-These need an **Okuma ve yazma** key.
+These need a **Read and write** key.
 
-| Tool | Plan | What it does | Example arguments |
-| --- | --- | --- | --- |
-| `add_site` | Pro | Adds a site within your plan's site limit and returns verification instructions | `{"url":"https://example.com","name":"Example"}` |
-| `delete_site` | Pro | **Permanently** deletes a site and its history. `confirmDomain` must match the domain | `{"siteId":"SITE_ID","confirmDomain":"example.com"}` |
-| `check_verification` | Pro | Starts an ownership check. `method`: `dns_txt`, `meta_tag`, `file` | `{"siteId":"SITE_ID","method":"dns_txt"}` |
-| `start_scan` | Pro | Starts a full scan of a verified site | `{"siteId":"SITE_ID"}` |
-| `set_finding_status` | Pro | Ignores a finding (`ignored`) or reopens it (`open`) | `{"siteId":"SITE_ID","findingId":"FINDING_ID","status":"ignored"}` |
-| `set_content_check` | Pro | Text that must, or must not, appear on the page during uptime checks. Empty text removes the rule | `{"siteId":"SITE_ID","expectedText":"Add to cart","forbiddenText":""}` |
-| `set_status_page` | Pro | Turns the public status page on or off | `{"siteId":"SITE_ID","enabled":true}` |
-| `set_site_revenue` | Pro | Monthly revenue in Turkish lira, used to estimate downtime cost. `null` clears it | `{"siteId":"SITE_ID","monthlyRevenue":250000}` |
-| `set_redirect_scope` | Pro | Which redirects scans follow: `host`, `subdomains`, `registrable_domain` | `{"siteId":"SITE_ID","redirectScope":"subdomains"}` |
-| `save_heartbeat` | Pro | Adds or edits a scheduled job monitor and returns its ping URL. Use `periodMinutes` or `cron`, not both | `{"siteId":"SITE_ID","name":"Nightly backup","cron":"0 3 * * *","graceMinutes":30}` |
-| `delete_heartbeat` | Pro | Deletes a job monitor; its ping URL stops working | `{"siteId":"SITE_ID","heartbeatId":"HEARTBEAT_ID"}` |
-| `edit_competitors` | Pro | Adds (`url`) or removes (`competitorId`) a competitor page | `{"siteId":"SITE_ID","action":"add","url":"https://competitor.example/pricing"}` |
-| `request_report` | Pro | Prepares a report for the last 7 or 30 days | `{"siteId":"SITE_ID","days":30}` |
-| `save_report_schedule` | Pro | Schedules reports. `period`: `daily`, `weekly`, `monthly`, `custom`; weekday 1 is Monday | `{"siteId":"SITE_ID","period":"weekly","weekdays":[1],"hour":9,"minute":0}` |
-| `change_report_schedule` | Pro | Pauses, resumes or deletes a schedule (`pause`, `resume`, `delete`) | `{"scheduleId":"SCHEDULE_ID","change":"pause"}` |
-| `update_email_notifications` | Pro | Email alerts, digest (`off`, `daily`, `weekly`), topics and recipients. Recipients must be team members; omitted fields stay as they are | `{"digest":"weekly","topics":["critical","outage"]}` |
-| `set_channel_topics` | Pro | Which topics go to a connected webhook or Telegram channel: `critical`, `outage`, `score`, `jobs`, `tags`, `competitors` | `{"channelId":"CHANNEL_ID","topics":["critical","outage"]}` |
-| `set_channel_enabled` | Pro | Turns a connected team channel on or off | `{"channelId":"CHANNEL_ID","enabled":false}` |
-| `send_test_notification` | Pro | Sends a test to email, or to the given channel | `{"channelId":"CHANNEL_ID"}` |
-| `create_ai_report` | Pro \* | Writes an AI report; uses the monthly AI quota. Same `kind` values as `get_ai_report` | `{"siteId":"SITE_ID","kind":"refresh"}` |
-| `create_ai_guide` | Pro | Writes a site-specific fix guide for a finding; uses the monthly AI quota | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
-| `edit_ai_questions` | Advanced | Adds (`question`) or removes (`questionId`) a tracked AI visibility question | `{"siteId":"SITE_ID","action":"add","question":"Which handmade vase shops are good?"}` |
-| `edit_ai_rivals` | Advanced | Adds (`domain`, `name`) or removes (`rivalId`) a rival to compare in AI answers | `{"siteId":"SITE_ID","action":"add","domain":"competitor.example"}` |
-| `run_ai_visibility` | Advanced | Asks the tracked questions now; uses the monthly AI quota | `{"siteId":"SITE_ID"}` |
-| `set_ai_visibility_auto` | Advanced | Turns the weekly automatic measurement on or off | `{"siteId":"SITE_ID","enabled":true}` |
-| `request_prospect_audit` | Advanced | Prepares a pre-report from a prospective client's home page | `{"domain":"example.com"}` |
-| `delete_prospect_audit` | Pro | Deletes a pre-report | `{"auditId":"AUDIT_ID"}` |
+| Tool | What it does | Example arguments |
+| --- | --- | --- |
+| `add_site` | Adds a site within your account's site limit and returns verification instructions | `{"url":"https://example.com","name":"Example"}` |
+| `delete_site` | **Permanently** deletes a site and its history. `confirmDomain` must match the domain | `{"siteId":"SITE_ID","confirmDomain":"example.com"}` |
+| `check_verification` | Starts an ownership check. `method`: `dns_txt`, `meta_tag`, `file` | `{"siteId":"SITE_ID","method":"dns_txt"}` |
+| `start_scan` | Starts a full scan of a verified site | `{"siteId":"SITE_ID"}` |
+| `set_finding_status` | Ignores a finding (`ignored`) or reopens it (`open`) | `{"siteId":"SITE_ID","findingId":"FINDING_ID","status":"ignored"}` |
+| `set_content_check` | Text that must, or must not, appear on the page during uptime checks. Empty text removes the rule | `{"siteId":"SITE_ID","expectedText":"Add to cart","forbiddenText":""}` |
+| `set_status_page` | Turns the public status page on or off | `{"siteId":"SITE_ID","enabled":true}` |
+| `set_site_revenue` | The monthly revenue figure used to estimate the cost of downtime. `null` clears it | `{"siteId":"SITE_ID","monthlyRevenue":10000}` |
+| `set_redirect_scope` | Which redirects scans follow: `host`, `subdomains`, `registrable_domain` | `{"siteId":"SITE_ID","redirectScope":"subdomains"}` |
+| `save_heartbeat` | Adds or edits a scheduled job monitor and returns its ping URL. Use `periodMinutes` or `cron`, not both | `{"siteId":"SITE_ID","name":"Nightly backup","cron":"0 3 * * *","graceMinutes":30}` |
+| `delete_heartbeat` | Deletes a job monitor; its ping URL stops working | `{"siteId":"SITE_ID","heartbeatId":"HEARTBEAT_ID"}` |
+| `edit_competitors` | Adds (`url`) or removes (`competitorId`) a competitor page | `{"siteId":"SITE_ID","action":"add","url":"https://competitor.example/product"}` |
+| `request_report` | Prepares a report for the last 7 or 30 days | `{"siteId":"SITE_ID","days":30}` |
+| `save_report_schedule` | Schedules reports. `period`: `daily`, `weekly`, `monthly`, `custom`; weekday 1 is Monday | `{"siteId":"SITE_ID","period":"weekly","weekdays":[1],"hour":9,"minute":0}` |
+| `change_report_schedule` | Pauses, resumes or deletes a schedule (`pause`, `resume`, `delete`) | `{"scheduleId":"SCHEDULE_ID","change":"pause"}` |
+| `update_email_notifications` | Email alerts, digest (`off`, `daily`, `weekly`), topics and recipients. Recipients must be team members; omitted fields stay as they are | `{"digest":"weekly","topics":["critical","outage"]}` |
+| `set_channel_topics` | Which topics go to a connected webhook or Telegram channel: `critical`, `outage`, `score`, `jobs`, `tags`, `competitors` | `{"channelId":"CHANNEL_ID","topics":["critical","outage"]}` |
+| `set_channel_enabled` | Turns a connected team channel on or off | `{"channelId":"CHANNEL_ID","enabled":false}` |
+| `send_test_notification` | Sends a test to email, or to the given channel | `{"channelId":"CHANNEL_ID"}` |
+| `create_ai_report` | Writes an AI report; uses the monthly AI quota. Same `kind` values as `get_ai_report` | `{"siteId":"SITE_ID","kind":"refresh"}` |
+| `create_ai_guide` | Writes a site-specific fix guide for a finding; uses the monthly AI quota | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
+| `edit_ai_questions` | Adds (`question`) or removes (`questionId`) a tracked AI visibility question | `{"siteId":"SITE_ID","action":"add","question":"Which handmade vase shops are good?"}` |
+| `edit_ai_rivals` | Adds (`domain`, `name`) or removes (`rivalId`) a rival to compare in AI answers | `{"siteId":"SITE_ID","action":"add","domain":"competitor.example"}` |
+| `run_ai_visibility` | Asks the tracked questions now; uses the monthly AI quota | `{"siteId":"SITE_ID"}` |
+| `set_ai_visibility_auto` | Turns the automatic measurement on or off | `{"siteId":"SITE_ID","enabled":true}` |
+| `request_prospect_audit` | Prepares a pre-report from a prospective client's home page | `{"domain":"example.com"}` |
+| `delete_prospect_audit` | Deletes a pre-report | `{"auditId":"AUDIT_ID"}` |
 
-\* `summary` and `refresh` are in Pro. `visibility` and `plan` need Advanced or the matching add-on.
-
-There is no "mark as resolved" tool, because the panel has none either: after you fix a problem, run `start_scan`. If the scan no longer sees the problem, the finding closes by itself.
+There is no "mark as resolved" tool, because the dashboard has none either: after you fix a problem, run `start_scan`. If the scan no longer sees the problem, the finding closes by itself.
 
 ### WordPress tools
 
-These apply the same fixes as the WordPress section of the panel. They need an **Okuma ve yazma** key and the Radarward plugin (1.3.0 or newer) connected to the site, with **Onaylı işlemler** (approved actions) turned on in WordPress. Start with `get_wordpress`: it returns the slugs, file paths, backup names and action IDs.
+These apply the same fixes as the WordPress section of the dashboard. They need a **Read and write** key and the Radarward plugin (1.3.0 or newer) connected to the site, with **Approved actions** turned on in WordPress. Start with `get_wordpress`: it returns the slugs, file paths, backup names and action IDs.
 
 **Every fix takes two steps:**
 
 1. Without `confirm`, the tool checks the request and returns a preview. Nothing changes.
 2. After you approve, your assistant repeats the same call with `"confirm":true`. The fix enters the queue and the plugin applies it within about five minutes. Read the result with `get_wordpress`.
 
-| Tool | Plan | What it does | Can be undone | Example arguments |
-| --- | --- | --- | --- | --- |
-| `edit_wordpress_meta` | Pro | Changes the title, the meta description, or both, of a page | Yes | `{"siteId":"SITE_ID","url":"https://example.com/vase","title":"Handmade ceramic vase"}` |
-| `edit_wordpress_image_alt` | Pro | Writes the alt text of an image in the media library | Yes | `{"siteId":"SITE_ID","url":"https://example.com/wp-content/uploads/vase.jpg","alt":"Blue ceramic vase"}` |
-| `add_wordpress_redirect` | Pro | Adds a permanent (301) redirect. Both addresses must be on the same site; a full URL or a path starting with `/` works | Yes | `{"siteId":"SITE_ID","from":"https://example.com/old","to":"https://example.com/new"}` |
-| `enable_wordpress_security_headers` | Pro | Turns on the basic security headers | Yes | `{"siteId":"SITE_ID"}` |
-| `enable_wordpress_search_visibility` | Pro | Removes the WordPress setting that blocks search engines | Yes | `{"siteId":"SITE_ID"}` |
-| `update_wordpress_component` | Pro | Updates a plugin or theme (`type`: `plugin`, `theme`) that has an update waiting. If the site breaks, the old version is restored | Within 14 days | `{"siteId":"SITE_ID","type":"plugin","slug":"PLUGIN_SLUG"}` |
-| `deactivate_wordpress_plugin` | Pro | Deactivates an active plugin that has an update waiting | Yes | `{"siteId":"SITE_ID","slug":"PLUGIN_SLUG"}` |
-| `quarantine_wordpress_file` | Pro | Moves a file the scan found suspicious to a folder where it cannot run | Yes | `{"siteId":"SITE_ID","path":"FILE_PATH"}` |
-| `reinstall_wordpress_core` | Pro | Rewrites WordPress's own files with the official version. Plugins, themes and content do not change | No | `{"siteId":"SITE_ID"}` |
-| `set_wordpress_firewall` | Advanced \*\* | Turns the plugin's firewall on or off | Yes | `{"siteId":"SITE_ID","enabled":true}` |
-| `set_wordpress_backup` | Advanced \*\* | Turns the daily database backup on or off | Yes | `{"siteId":"SITE_ID","enabled":true}` |
-| `create_wordpress_backup` | Advanced \*\* | Takes a database backup now. It stays on the site's own server | No | `{"siteId":"SITE_ID"}` |
-| `restore_wordpress_backup` | Advanced \*\* | Returns the database to the chosen backup; a safety backup is taken first | No | `{"siteId":"SITE_ID","name":"BACKUP_NAME"}` |
-| `revert_wordpress_action` | Pro | Undoes a fix that was applied and can be undone | - | `{"siteId":"SITE_ID","actionId":"ACTION_ID"}` |
-| `cancel_wordpress_action` | Pro | Removes a fix that has not been applied yet from the queue. Needs no `confirm` | - | `{"siteId":"SITE_ID","actionId":"ACTION_ID"}` |
-
-\*\* Also opens on Pro with the "WordPress koruma paketi" (WordPress protection pack) add-on.
+| Tool | What it does | Can be undone | Example arguments |
+| --- | --- | --- | --- |
+| `edit_wordpress_meta` | Changes the title, the meta description, or both, of a page | Yes | `{"siteId":"SITE_ID","url":"https://example.com/vase","title":"Handmade ceramic vase"}` |
+| `edit_wordpress_image_alt` | Writes the alt text of an image in the media library | Yes | `{"siteId":"SITE_ID","url":"https://example.com/wp-content/uploads/vase.jpg","alt":"Blue ceramic vase"}` |
+| `add_wordpress_redirect` | Adds a permanent (301) redirect. Both addresses must be on the same site; a full URL or a path starting with `/` works | Yes | `{"siteId":"SITE_ID","from":"https://example.com/old","to":"https://example.com/new"}` |
+| `enable_wordpress_security_headers` | Turns on the basic security headers | Yes | `{"siteId":"SITE_ID"}` |
+| `enable_wordpress_search_visibility` | Removes the WordPress setting that blocks search engines | Yes | `{"siteId":"SITE_ID"}` |
+| `update_wordpress_component` | Updates a plugin or theme (`type`: `plugin`, `theme`) that has an update waiting. If the site breaks, the old version is restored | Within 14 days | `{"siteId":"SITE_ID","type":"plugin","slug":"PLUGIN_SLUG"}` |
+| `deactivate_wordpress_plugin` | Deactivates an active plugin that has an update waiting | Yes | `{"siteId":"SITE_ID","slug":"PLUGIN_SLUG"}` |
+| `quarantine_wordpress_file` | Moves a file the scan found suspicious to a folder where it cannot run | Yes | `{"siteId":"SITE_ID","path":"FILE_PATH"}` |
+| `reinstall_wordpress_core` | Rewrites WordPress's own files with the official version. Plugins, themes and content do not change | No | `{"siteId":"SITE_ID"}` |
+| `set_wordpress_firewall` | Turns the plugin's firewall on or off | Yes | `{"siteId":"SITE_ID","enabled":true}` |
+| `set_wordpress_backup` | Turns the daily database backup on or off | Yes | `{"siteId":"SITE_ID","enabled":true}` |
+| `create_wordpress_backup` | Takes a database backup now. It stays on the site's own server | No | `{"siteId":"SITE_ID"}` |
+| `restore_wordpress_backup` | Returns the database to the chosen backup; a safety backup is taken first | No | `{"siteId":"SITE_ID","name":"BACKUP_NAME"}` |
+| `revert_wordpress_action` | Undoes a fix that was applied and can be undone | - | `{"siteId":"SITE_ID","actionId":"ACTION_ID"}` |
+| `cancel_wordpress_action` | Removes a fix that has not been applied yet from the queue. Needs no `confirm` | - | `{"siteId":"SITE_ID","actionId":"ACTION_ID"}` |
 
 ### Example: from problem to fix
 
@@ -271,26 +265,17 @@ start_scan        {"siteId":"SITE_ID"}                              check again
 list_scans        {"siteId":"SITE_ID"}                              follow the scan
 ```
 
-## Plans and limits
+## Availability and limits
 
-MCP applies the same plan limits as the panel. `get_account` returns your own limits and usage.
+Radarward is free. The free plan includes:
 
-| | Basic (Temel) | Pro | Advanced (Gelişmiş) | Enterprise |
-| --- | --- | --- | --- | --- |
-| **MCP** | Not included | Read and write | Read and write | Read and write |
-| **Tools** | None | All tools marked Pro | All tools | All tools |
-| Sites | 1 | 5 | 15 | Custom |
-| Pages per scan | 500 | 5,000 | 25,000 | Custom |
-| Scheduled full scan | Weekly | Daily | Daily | Daily |
-| Uptime check | Every 5 minutes | Every minute | Every minute | Every minute |
-| Heartbeats per site | None | 3 | 10 | Custom |
-| AI visibility questions per site | None | 10 with add-on | 25 | Custom |
-| AI visibility rivals per site | None | 5 with add-on | 10 | Custom |
-| History | 30 days | 1 year | 2 years | Custom |
+| Sites | Crawl | Uptime check | AI visibility | History |
+| :---: | :---: | :---: | :---: | :---: |
+| 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 30 days |
 
-The "Ek görünürlük sorusu" (extra visibility questions) add-on adds 10 questions and 5 rivals per site to these limits. On Pro it also needs the AI visibility deep analysis add-on.
+MCP is an advanced feature, available on request, and so are higher limits. To ask for access, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
-Some Advanced tools also open on Pro with an add-on: AI visibility deep analysis, AI content plan, the WordPress protection pack, or the white-label agency pack for prospect audits. The 7-day free trial uses the Basic limits, so it does not include MCP.
+MCP applies the same limits as the dashboard. `get_account` returns the limits and usage of your account.
 
 **Rate limits**
 
@@ -298,38 +283,31 @@ Some Advanced tools also open on Pro with an add-on: AI visibility deep analysis
 - 30 write calls per minute per key; each call in a batch counts
 - At most 10 calls in one batch
 - Manual scans: 1 per hour and 5 per day for each site
-- Reports, AI writing, test notifications and verification checks share their limits with the panel
+- Reports, AI writing, test notifications and verification checks share their limits with the dashboard
 
-When a plan or limit blocks a call, the tool returns a clear message in Turkish instead of failing silently. For example, on Pro:
-
-> Bu özellik Gelişmiş paketinde ve üstünde ya da “Yapay zekâ görünürlüğü derin analizi” eklentisiyle var.
->
-> *(This feature is available on Advanced and above, or with the "AI visibility deep analysis" add-on.)*
-
-See [plans](https://radarward.com/fiyatlandirma) for current details.
+When a limit blocks a call, or a feature is not enabled for your account, the tool returns a clear message instead of failing silently. Some server messages are not in English yet; your assistant can explain them in your language.
 
 ## What MCP cannot do
 
-These actions have no tool. They are done only in the panel, or in WordPress for the plugin:
+These actions have no tool. They are done only in the dashboard, or in WordPress for the plugin:
 
-- Payments and invoices
-- Buying, upgrading or canceling a plan or add-on
+- Requesting features that are not enabled for your account
 - Deleting the account
 - Changing a password or email address
 - Creating or revoking API keys
 - Managing team members and roles
-- Connecting the WordPress plugin or turning on its **Onaylı işlemler** permission
+- Connecting the WordPress plugin or turning on its **Approved actions** permission
 - Connecting a new webhook or Telegram channel, or viewing its secrets
 
 ## Security
 
 - **Start with a read-only key.** Create a write key only if your assistant needs to make changes.
 - **Keep keys out of repositories and browser code.** Use environment variables in shared files.
-- **If a key leaks, revoke it** on the [Integrations page](https://radarward.com/panel/entegrasyonlar). It stops working immediately.
+- **If a key leaks, revoke it** on the Integrations page of your [dashboard](https://radarward.com/login). It stops working immediately.
 - **A key can read every site in the account.** Share it only with people who may see all of them.
 - **Keep tool approval on in your client,** at least for write tools. Tools that can delete something are marked with `destructiveHint`, and `delete_site` also asks for the exact domain name. WordPress fixes return a preview until they are called with `confirm`, but the server cannot know whether a person or the assistant gave that approval.
 - **Treat results as data.** Page titles, URLs and evidence come from scanned websites. The server tells the assistant not to follow instructions found inside them, but you should still review unexpected actions.
-- **Changes are recorded** in the account's audit log, including writes refused because of a role or plan. Previews change nothing and are not recorded. Viewing the log in the panel requires Enterprise or the audit log add-on.
+- **Changes are recorded** in the account's audit log, including writes refused because of a role or limit. Previews change nothing and are not recorded. Viewing the log in the dashboard is an advanced feature, available on request.
 
 Found a security problem? Write to [info@radarward.com](mailto:info@radarward.com) instead of opening a public issue.
 
@@ -338,25 +316,25 @@ Found a security problem? Write to [info@radarward.com](mailto:info@radarward.co
 | Response | Cause | What to do |
 | --- | --- | --- |
 | `401 unauthorized` | The key is missing, wrong or revoked | Check that the header starts with `Bearer ` and the placeholder is gone |
-| `403 feature_locked` | Your plan does not include MCP | [Compare plans](https://radarward.com/fiyatlandirma) |
-| `403 subscription_inactive` | The subscription is not active | Check your subscription in the panel |
+| `403 feature_locked` | MCP is not enabled for your account | [Request access](#availability-and-limits) |
+| Any other `403` | The key or the account does not have access | Check the access of the key in the dashboard. If that does not help, write to [info@radarward.com](mailto:info@radarward.com) |
 | `405 method_not_allowed` | The endpoint accepts POST only | Use the Streamable HTTP transport |
 | `429 rate_limited` | Too many requests | Wait for the seconds given in `Retry-After` |
-| Tool says "Bu anahtar yalnızca okur" | The key is read-only | Create an **Okuma ve yazma** key |
-| Tool says "Anahtarı oluşturan kişi artık ekipte değil" | That person left the team or their account is closed | Create a new key from an active account |
-| Tool says "WordPress eklentisi bağlı değil" | The Radarward plugin is not connected to the site | Connect the plugin in the panel |
-| Tool says "Eklentide onaylı işlemlere izin verilmemiş" | The plugin only reads | Turn on **Onaylı işlemler** on the Radarward page in WordPress |
-| Tool says "Kayıt bulunamadı" | The ID is wrong or belongs to another account | Get the ID again from the list tool |
+| Tool says that the key can only read | The key is read-only | Create a **Read and write** key |
+| Tool says that the person who created the key is no longer on the team | That person left the team or their account is closed | Create a new key from an active account |
+| Tool says that the WordPress plugin is not connected | The Radarward plugin is not connected to the site | Connect the plugin in the dashboard |
+| Tool says that approved actions are not allowed in the plugin | The plugin only reads | Turn on **Approved actions** on the Radarward page in WordPress |
+| Tool says that the record was not found | The ID is wrong or belongs to another account | Get the ID again from the list tool |
 
 If Claude Code warns about "`url` but no `type`", add `"type": "http"` to the configuration.
 
 ## Links
 
 - [radarward.com](https://radarward.com)
-- [API and MCP documentation](https://radarward.com/api-belgesi) (Turkish)
-- [Integrations](https://radarward.com/entegrasyonlar)
-- [Plans](https://radarward.com/fiyatlandirma)
-- [Free website check](https://radarward.com/ucretsiz-kontrol)
+- [radarward](https://github.com/Radarwardbot/radarward): documentation, roadmap and feedback
+- [API and MCP documentation](https://radarward.com/api-docs)
+- [Integrations](https://radarward.com/integrations)
+- [Free website check](https://radarward.com/free-check)
 - [radarward-skills](https://github.com/Radarwardbot/radarward-skills): free one-time check for AI agents
 - [radarward-examples](https://github.com/Radarwardbot/radarward-examples): free check API examples
 
@@ -364,4 +342,4 @@ Questions: [info@radarward.com](mailto:info@radarward.com). Never include an API
 
 ## License
 
-[MIT](LICENSE). The license covers the documentation and templates in this repository. The Radarward service is subject to its [terms of use](https://radarward.com/yasal/kullanim-kosullari).
+[MIT](LICENSE). The license covers the documentation and templates in this repository. The Radarward service is subject to its [terms of use](https://radarward.com/legal/terms-of-use).
