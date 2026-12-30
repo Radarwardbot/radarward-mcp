@@ -8,7 +8,7 @@ Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.
 | **Transport** | Streamable HTTP (POST), stateless |
 | **Authentication** | `Authorization: Bearer YOUR_KEY` |
 | **Access** | Read, or read and write. You choose per key |
-| **Tools** | 66: 24 read, 42 write |
+| **Tools** | 72: 30 read, 42 write |
 | **Availability** | Free on every plan. [Write access available on request](#availability-and-limits) |
 
 Radarward hosts the server, so there is nothing to deploy. This repository contains documentation and client configuration only, not the source code of the service.
@@ -187,6 +187,12 @@ MCP and the read API are free on every plan, and write access is available on re
 | `get_ai_visibility` | Tracked questions, answers that mention your brand, rival ranking and sources | `{"siteId":"SITE_ID"}` |
 | `list_heartbeats` | Scheduled jobs being watched: status, last ping, next expected ping | `{"siteId":"SITE_ID"}` |
 | `list_competitors` | Tracked competitor pages and the changes seen on them | `{"siteId":"SITE_ID"}` |
+| `get_change_timeline` | What happened to the site, newest first: changes, possible deploys, issues, fixes, outages and certificates. Filter by date, category, `minSeverity` or `search` | `{"siteId":"SITE_ID","from":"2026-12-01","minSeverity":"medium"}` |
+| `get_incident_context` | What changed shortly before an outage or issue; defaults to the current or latest one | `{"siteId":"SITE_ID"}` |
+| `get_fix_status` | Fixes, whether a re-check verified them, and the 28-day impact when there is enough data | `{"siteId":"SITE_ID"}` |
+| `get_ai_search_performance` | Your share of AI answers per assistant, next to Google's AI features data from Search Console | `{"siteId":"SITE_ID","days":90}` |
+| `get_agent_readiness` | Agent readiness score out of 100, its trend and the next steps by points | `{"siteId":"SITE_ID"}` |
+| `get_ai_bot_activity` | AI bot visits from your server logs: response codes, trend and what blocks them | `{"siteId":"SITE_ID","days":30}` |
 | `get_log_analysis` | Search bot visits from the latest server log uploaded in the dashboard | `{"siteId":"SITE_ID"}` |
 | `list_reports` | Prepared reports, newest first | `{"page":1}` |
 | `get_report` | The data of one report and its dashboard address | `{"reportId":"REPORT_ID"}` |
