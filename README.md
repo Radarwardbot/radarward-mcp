@@ -19,6 +19,8 @@ Radarward hosts the server, so there is nothing to deploy. This repository conta
 
 ## What is Radarward?
 
+**Monitor. Protect. Grow.** Your 24/7 AI agent for SEO, uptime and security.
+
 [Radarward](https://radarward.com) monitors websites around the clock. Its agent, Radarwardbot, finds problems, shows the evidence, puts them in order of importance and explains how to fix them.
 
 - **Uptime:** outage checks with confirmation, content checks, SSL expiry, scheduled job (heartbeat) monitoring
@@ -268,13 +270,13 @@ list_scans        {"siteId":"SITE_ID"}                              follow the s
 
 ## Availability and limits
 
-Radarward is free. The free plan includes:
+Radarward is free, with no card and no end date. The free plan includes:
 
 | Sites | Crawl | Uptime check | AI visibility | History |
 | :---: | :---: | :---: | :---: | :---: |
 | 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 30 days |
 
-MCP and the read API are free on every plan. Write access (the MCP write tools and the REST write endpoints) and higher limits are available on request. To ask for them, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
+MCP, the read API, Google Search Console data and a public status page are free on every plan. Write access (the MCP write tools and the REST write endpoints) and higher limits are available on request. To ask for them, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
 MCP applies the same limits as the dashboard. `get_account` returns the limits and usage of your account.
 
