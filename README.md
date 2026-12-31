@@ -238,7 +238,7 @@ These need a **Read and write** key. Write access is [available on request](#ava
 | `set_channel_topics` | Which topics go to a connected webhook or Telegram channel: `critical`, `outage`, `score`, `jobs`, `tags`, `competitors`, `aiDrop`, `aiFacts` | `{"channelId":"CHANNEL_ID","topics":["critical","outage"]}` |
 | `set_channel_enabled` | Turns a connected team channel on or off | `{"channelId":"CHANNEL_ID","enabled":false}` |
 | `send_test_notification` | Sends a test to email, or to the given channel | `{"channelId":"CHANNEL_ID"}` |
-| `create_ai_report` | Writes an AI report; uses the monthly AI quota. The content plan (`plan`) is on every plan, 2 a month on Free; topics backed by your Search Console searches are marked as evidence. Same `kind` values as `get_ai_report` | `{"siteId":"SITE_ID","kind":"refresh"}` |
+| `create_ai_report` | Writes an AI report; uses the monthly AI quota. The content plan (`plan`) has its own monthly count instead, see [limits](#availability-and-limits); topics backed by your Search Console searches are marked as evidence. Same `kind` values as `get_ai_report` | `{"siteId":"SITE_ID","kind":"refresh"}` |
 | `create_ai_guide` | Writes a site-specific fix guide for a finding; uses the monthly AI quota | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
 | `edit_tracked_keywords` | Adds keywords to follow in Google (`keywords`) or removes one (`keywordId`) | `{"siteId":"SITE_ID","action":"add","keywords":["deck shoes","sailing jacket"]}` |
 | `edit_ai_questions` | Adds (`question`) or removes (`questionId`) a tracked AI visibility question | `{"siteId":"SITE_ID","action":"add","question":"Which handmade vase shops are good?"}` |
@@ -297,6 +297,8 @@ Radarward is free, with no card and no end date. The free plan includes:
 | 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 10 per site | 1 per site | 30 days |
 
 Each site has one competitor list: 1 on Free, 3 on Pro, 5 on Advanced and 10 on Enterprise. The "Extra visibility questions" add-on adds 5 competitors and 10 tracked questions per site. AI answers need at least one tracked question.
+
+Content plans per month: 2 on Free, 10 on Pro, 30 on Advanced and 100 on Enterprise.
 
 Tracked keywords per site: 10 on Free, 50 on Pro, 200 on Advanced and 500 on Enterprise. They need a connected Google Search Console. Alerts about drops in AI answers are on every plan; the check for wrong facts is on Pro and above.
 
