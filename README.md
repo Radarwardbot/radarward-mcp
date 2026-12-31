@@ -27,7 +27,10 @@ Radarward hosts the server, so there is nothing to deploy. This repository conta
 - **Technical SEO:** indexing blocks, titles and descriptions, broken links, redirects, structured data, changes between scans
 - **Security:** passive checks of HTTPS, security headers, cookies, email DNS records and known vulnerabilities
 - **Speed:** mobile speed score and Core Web Vitals
-- **AI search visibility:** AI crawler access, llms.txt, and whether AI answers mention your brand
+- **AI search visibility:** AI crawler access, llms.txt, whether AI answers mention your brand and which competitors they name, and visits by AI bots from your server logs
+- **Competitors:** your site next to competitors on technical SEO, response time, uptime and AI answers
+- **Site memory:** a timeline of changes, issues, fixes and outages, fixes verified by a second read, and an agent readiness score
+- **Fix steps for your platform:** WordPress, Shopify, Webflow and Wix
 - **Reports and alerts:** scheduled reports, email digests, Telegram and webhooks
 
 Radarwardbot scans only sites whose ownership is verified, and it follows robots.txt.
@@ -52,6 +55,9 @@ Then ask:
 - "Summarize the state of my sites in Radarward."
 - "What should I fix first on example.com, and how?"
 - "Did we have any downtime in the last 30 days? What caused it?"
+- "What changed on the site before traffic dropped last week?"
+- "How do we compare with our competitors, and which checks do they pass that we don't?"
+- "Is anything blocking AI bots from reading the site?"
 - "I fixed the missing titles. Start a new scan." *(write key)*
 - "Send me a report every Monday at 09:00." *(write key)*
 - "Which WordPress plugins need an update? Update the first one." *(write key)*
@@ -177,22 +183,22 @@ MCP and the read API are free on every plan, and write access is available on re
 | `list_scans` | Recent scans, whether one is running, and why the score changed | `{"siteId":"SITE_ID"}` |
 | `get_action_plan` | Most important open issues in priority order, with score impact and a ready fix | `{"siteId":"SITE_ID","limit":5}` |
 | `list_findings` | Findings by severity, 100 per page. Filter by `severity` and `status` (`open`, `ignored`, `fixed`) | `{"siteId":"SITE_ID","severity":"critical","status":"open"}` |
-| `get_finding` | Explanation, fix, affected URLs, evidence and, if written, the site-specific guide | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
+| `get_finding` | Explanation, fix, affected URLs, evidence and, if written, the site-specific guide. On Shopify, Webflow and Wix it also returns steps for that platform's menus and says when the platform does not allow the change | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
 | `list_changes` | Changes between scans in page tags, robots.txt and the sitemap | `{"siteId":"SITE_ID"}` |
 | `get_uptime_history` | Last check, 1/7/30-day uptime, recent incidents and their causes | `{"siteId":"SITE_ID"}` |
 | `get_performance` | Latest speed measurement, Core Web Vitals and history | `{"siteId":"SITE_ID"}` |
 | `get_security` | SSL certificate, security headers, email DNS records, known vulnerabilities, external resources | `{"siteId":"SITE_ID"}` |
 | `get_ai_access` | Which AI crawlers can read the site, llms.txt status and a ready llms.txt draft | `{"siteId":"SITE_ID"}` |
 | `get_ai_report` | A previously written AI report. `kind`: `summary`, `refresh`, `visibility`, `plan` | `{"siteId":"SITE_ID","kind":"summary"}` |
-| `get_ai_visibility` | Tracked questions, answers that mention your brand, rival ranking and sources | `{"siteId":"SITE_ID"}` |
+| `get_ai_visibility` | Tracked questions, whether each answer names your brand, the competitors it names and in what order, brand ranking and cited sources | `{"siteId":"SITE_ID"}` |
 | `list_heartbeats` | Scheduled jobs being watched: status, last ping, next expected ping | `{"siteId":"SITE_ID"}` |
-| `list_competitors` | Tracked competitor pages and the changes seen on them | `{"siteId":"SITE_ID"}` |
+| `list_competitors` | Your site next to its competitors: technical SEO score, response time, uptime and mentions in AI answers, the checks where a competitor is ahead, and competitors suggested from AI answers. Also changes on their tracked pages. A value that has not been measured is empty, not zero | `{"siteId":"SITE_ID"}` |
 | `get_change_timeline` | What happened to the site, newest first: changes, possible deploys, issues, fixes, outages and certificates. Filter by date, category, `minSeverity` or `search` | `{"siteId":"SITE_ID","from":"2026-12-01","minSeverity":"medium"}` |
 | `get_incident_context` | What changed shortly before an outage or issue; defaults to the current or latest one | `{"siteId":"SITE_ID"}` |
-| `get_fix_status` | Fixes, whether a re-check verified them, and the 28-day impact when there is enough data | `{"siteId":"SITE_ID"}` |
-| `get_ai_search_performance` | Your share of AI answers per assistant, next to Google's AI features data from Search Console | `{"siteId":"SITE_ID","days":90}` |
+| `get_fix_status` | Open issues, fixes waiting for a second read, verified fixes and their 28-day effect on search traffic when there is enough data | `{"siteId":"SITE_ID"}` |
+| `get_ai_search_performance` | AI visibility history per assistant, next to daily data from Google's AI features in Search Console. Assistants that are not tracked are marked as such | `{"siteId":"SITE_ID","days":90}` |
 | `get_agent_readiness` | Agent readiness score out of 100, its trend and the next steps by points | `{"siteId":"SITE_ID"}` |
-| `get_ai_bot_activity` | AI bot visits from your server logs: response codes, trend and what blocks them | `{"siteId":"SITE_ID","days":30}` |
+| `get_ai_bot_activity` | AI bot visits from your server logs: response codes, top pages, trend, and what blocks them with steps to fix it | `{"siteId":"SITE_ID","days":30}` |
 | `get_log_analysis` | Search bot visits from the latest server log uploaded in the dashboard | `{"siteId":"SITE_ID"}` |
 | `list_reports` | Prepared reports, newest first | `{"page":1}` |
 | `get_report` | The data of one report and its dashboard address | `{"reportId":"REPORT_ID"}` |
@@ -218,7 +224,7 @@ These need a **Read and write** key. Write access is [available on request](#ava
 | `set_redirect_scope` | Which redirects scans follow: `host`, `subdomains`, `registrable_domain` | `{"siteId":"SITE_ID","redirectScope":"subdomains"}` |
 | `save_heartbeat` | Adds or edits a scheduled job monitor and returns its ping URL. Use `periodMinutes` or `cron`, not both | `{"siteId":"SITE_ID","name":"Nightly backup","cron":"0 3 * * *","graceMinutes":30}` |
 | `delete_heartbeat` | Deletes a job monitor; its ping URL stops working | `{"siteId":"SITE_ID","heartbeatId":"HEARTBEAT_ID"}` |
-| `edit_competitors` | Adds (`url`) or removes (`competitorId`) a competitor page | `{"siteId":"SITE_ID","action":"add","url":"https://competitor.example/product"}` |
+| `edit_competitors` | Adds a competitor by domain or page address (`url`) or removes one (`competitorId`). The limit per site depends on your plan; see [limits](#availability-and-limits) | `{"siteId":"SITE_ID","action":"add","url":"https://competitor.example"}` |
 | `request_report` | Prepares a report for the last 7 or 30 days | `{"siteId":"SITE_ID","days":30}` |
 | `save_report_schedule` | Schedules reports. `period`: `daily`, `weekly`, `monthly`, `custom`; weekday 1 is Monday | `{"siteId":"SITE_ID","period":"weekly","weekdays":[1],"hour":9,"minute":0}` |
 | `change_report_schedule` | Pauses, resumes or deletes a schedule (`pause`, `resume`, `delete`) | `{"scheduleId":"SCHEDULE_ID","change":"pause"}` |
@@ -229,13 +235,13 @@ These need a **Read and write** key. Write access is [available on request](#ava
 | `create_ai_report` | Writes an AI report; uses the monthly AI quota. Same `kind` values as `get_ai_report` | `{"siteId":"SITE_ID","kind":"refresh"}` |
 | `create_ai_guide` | Writes a site-specific fix guide for a finding; uses the monthly AI quota | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
 | `edit_ai_questions` | Adds (`question`) or removes (`questionId`) a tracked AI visibility question | `{"siteId":"SITE_ID","action":"add","question":"Which handmade vase shops are good?"}` |
-| `edit_ai_rivals` | Adds (`domain`, `name`) or removes (`rivalId`) a rival to compare in AI answers | `{"siteId":"SITE_ID","action":"add","domain":"competitor.example"}` |
-| `run_ai_visibility` | Asks the tracked questions now; uses the monthly AI quota | `{"siteId":"SITE_ID"}` |
+| `edit_ai_rivals` | Adds (`domain`, `name`) or removes (`rivalId`) an extra competitor that is only looked for in AI answers. Competitors added with `edit_competitors` are included automatically | `{"siteId":"SITE_ID","action":"add","domain":"competitor.example"}` |
+| `run_ai_visibility` | Asks the tracked questions now; uses your monthly visibility questions | `{"siteId":"SITE_ID"}` |
 | `set_ai_visibility_auto` | Turns the automatic measurement on or off | `{"siteId":"SITE_ID","enabled":true}` |
 | `request_prospect_audit` | Prepares a pre-report from a prospective client's home page | `{"domain":"example.com"}` |
 | `delete_prospect_audit` | Deletes a pre-report | `{"auditId":"AUDIT_ID"}` |
 
-There is no "mark as resolved" tool, because the dashboard has none either: after you fix a problem, run `start_scan`. If the scan no longer sees the problem, the finding closes by itself.
+There is no tool that closes a finding by hand: after you fix a problem, run `start_scan`. If the scan no longer sees the problem, the finding closes by itself, and `get_fix_status` shows whether a second read verified it. In the dashboard, the "I fixed this" button starts the same check for one finding.
 
 ### WordPress tools
 
@@ -272,15 +278,18 @@ get_finding       {"siteId":"SITE_ID","findingId":"FINDING_ID"}     evidence and
                   ... you fix the problem on your site ...
 start_scan        {"siteId":"SITE_ID"}                              check again
 list_scans        {"siteId":"SITE_ID"}                              follow the scan
+get_fix_status    {"siteId":"SITE_ID"}                              was the fix verified?
 ```
 
 ## Availability and limits
 
 Radarward is free, with no card and no end date. The free plan includes:
 
-| Sites | Crawl | Uptime check | AI visibility | History |
-| :---: | :---: | :---: | :---: | :---: |
-| 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 30 days |
+| Sites | Crawl | Uptime check | AI visibility | Competitors | History |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 1 per site | 30 days |
+
+Competitors compared per site: 1 on Free, 3 on Pro, 5 on Advanced and 10 on Enterprise. The change timeline, fix verification, agent readiness and AI bot visits are included on every plan.
 
 MCP, the read API, Google Search Console data and a public status page are free on every plan. Write access (the MCP write tools and the REST write endpoints) and higher limits are available on request. To ask for them, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
