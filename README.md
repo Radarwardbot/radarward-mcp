@@ -244,7 +244,7 @@ These need a **Read and write** key. Write access is [included on Pro and above]
 | `edit_ai_questions` | Adds (`question`) or removes (`questionId`) a tracked AI visibility question | `{"siteId":"SITE_ID","action":"add","question":"Which handmade vase shops are good?"}` |
 | `edit_ai_rivals` | Older name for `edit_competitors`, kept so existing setups keep working. Adds (`domain`, `name`) or removes (`rivalId`, the same value as `competitorId`) a competitor on the same list | `{"siteId":"SITE_ID","action":"add","domain":"competitor.example"}` |
 | `run_ai_visibility` | Asks the tracked questions now; uses your monthly visibility questions | `{"siteId":"SITE_ID"}` |
-| `set_ai_visibility_auto` | Turns the automatic measurement on or off. When it is on, the tracked questions are asked every two weeks, or once a month on Free | `{"siteId":"SITE_ID","enabled":true}` |
+| `set_ai_visibility_auto` | Turns the automatic measurement on or off. When it is on, the tracked questions are asked twice a calendar month, or once a month on Free | `{"siteId":"SITE_ID","enabled":true}` |
 | `request_prospect_audit` | Prepares a pre-report from a prospective client's home page | `{"domain":"example.com"}` |
 | `delete_prospect_audit` | Deletes a pre-report | `{"auditId":"AUDIT_ID"}` |
 
@@ -313,7 +313,10 @@ MCP applies the same limits as the dashboard. `get_account` returns the limits a
 - 60 requests per minute per key, shared with the REST API
 - 30 write calls per minute per key; each call in a batch counts
 - At most 10 calls in one batch
-- Manual scans: 1 per hour and 5 per day for each site
+- Manual scans: 1 per site a day, counted by the account’s time zone
+- Reports you request: 20 per account a month
+- Scheduled reports: at most 1 per site a day
+- Wrong-fact checks of AI answers: 3 per site a month (Pro and above)
 - Reports, AI writing, test notifications and verification checks share their limits with the dashboard
 
 When a limit blocks a call, or a feature is not enabled for your account, the tool returns a clear message instead of failing silently.
