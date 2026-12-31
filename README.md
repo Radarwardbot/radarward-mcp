@@ -25,10 +25,10 @@ Radarward hosts the server, so there is nothing to deploy. This repository conta
 
 - **Uptime:** outage checks with confirmation, content checks, SSL expiry, scheduled job (heartbeat) monitoring
 - **Technical SEO:** indexing blocks, titles and descriptions, broken links, redirects, structured data, changes between scans
-- **Security:** passive checks of HTTPS, security headers, cookies, email DNS records and known vulnerabilities
+- **Security:** passive checks of HTTPS, security headers, cookies, email DNS records and known vulnerabilities. With the WordPress plugin or our PHP or Node.js agent, also hidden malicious files on your server
 - **Speed:** mobile speed score and Core Web Vitals
 - **AI search visibility:** AI crawler access, llms.txt, whether AI answers mention your brand and which competitors they name, and visits by AI bots from your server logs
-- **Competitors:** your site next to competitors on technical SEO, response time, uptime and AI answers
+- **Competitors:** one list per site. Each competitor is compared on technical SEO, response time and uptime, and looked for in your AI answers
 - **Site memory:** a timeline of changes, issues, fixes and outages, fixes verified by a second read, and an agent readiness score
 - **Fix steps for your platform:** WordPress, Shopify, Webflow and Wix
 - **Reports and alerts:** scheduled reports, email digests, Telegram and webhooks
@@ -224,7 +224,7 @@ These need a **Read and write** key. Write access is [available on request](#ava
 | `set_redirect_scope` | Which redirects scans follow: `host`, `subdomains`, `registrable_domain` | `{"siteId":"SITE_ID","redirectScope":"subdomains"}` |
 | `save_heartbeat` | Adds or edits a scheduled job monitor and returns its ping URL. Use `periodMinutes` or `cron`, not both | `{"siteId":"SITE_ID","name":"Nightly backup","cron":"0 3 * * *","graceMinutes":30}` |
 | `delete_heartbeat` | Deletes a job monitor; its ping URL stops working | `{"siteId":"SITE_ID","heartbeatId":"HEARTBEAT_ID"}` |
-| `edit_competitors` | Adds a competitor by domain or page address (`url`) or removes one (`competitorId`). The limit per site depends on your plan; see [limits](#availability-and-limits) | `{"siteId":"SITE_ID","action":"add","url":"https://competitor.example"}` |
+| `edit_competitors` | Adds a competitor by domain or page address (`url`) or removes one (`competitorId`). The site has one list, used for the comparison and for AI answers. The first comparison is ready within a few minutes. See [limits](#availability-and-limits) | `{"siteId":"SITE_ID","action":"add","url":"https://competitor.example"}` |
 | `request_report` | Prepares a report for the last 7 or 30 days | `{"siteId":"SITE_ID","days":30}` |
 | `save_report_schedule` | Schedules reports. `period`: `daily`, `weekly`, `monthly`, `custom`; weekday 1 is Monday | `{"siteId":"SITE_ID","period":"weekly","weekdays":[1],"hour":9,"minute":0}` |
 | `change_report_schedule` | Pauses, resumes or deletes a schedule (`pause`, `resume`, `delete`) | `{"scheduleId":"SCHEDULE_ID","change":"pause"}` |
@@ -235,9 +235,9 @@ These need a **Read and write** key. Write access is [available on request](#ava
 | `create_ai_report` | Writes an AI report; uses the monthly AI quota. Same `kind` values as `get_ai_report` | `{"siteId":"SITE_ID","kind":"refresh"}` |
 | `create_ai_guide` | Writes a site-specific fix guide for a finding; uses the monthly AI quota | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
 | `edit_ai_questions` | Adds (`question`) or removes (`questionId`) a tracked AI visibility question | `{"siteId":"SITE_ID","action":"add","question":"Which handmade vase shops are good?"}` |
-| `edit_ai_rivals` | Adds (`domain`, `name`) or removes (`rivalId`) an extra competitor that is only looked for in AI answers. Competitors added with `edit_competitors` are included automatically | `{"siteId":"SITE_ID","action":"add","domain":"competitor.example"}` |
+| `edit_ai_rivals` | Older name for `edit_competitors`, kept so existing setups keep working. Adds (`domain`, `name`) or removes (`rivalId`, the same value as `competitorId`) a competitor on the same list | `{"siteId":"SITE_ID","action":"add","domain":"competitor.example"}` |
 | `run_ai_visibility` | Asks the tracked questions now; uses your monthly visibility questions | `{"siteId":"SITE_ID"}` |
-| `set_ai_visibility_auto` | Turns the automatic measurement on or off | `{"siteId":"SITE_ID","enabled":true}` |
+| `set_ai_visibility_auto` | Turns the automatic measurement on or off. When it is on, the tracked questions are asked every two weeks, or once a month on Free | `{"siteId":"SITE_ID","enabled":true}` |
 | `request_prospect_audit` | Prepares a pre-report from a prospective client's home page | `{"domain":"example.com"}` |
 | `delete_prospect_audit` | Deletes a pre-report | `{"auditId":"AUDIT_ID"}` |
 
@@ -289,7 +289,7 @@ Radarward is free, with no card and no end date. The free plan includes:
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 1 per site | 30 days |
 
-Competitors compared per site: 1 on Free, 3 on Pro, 5 on Advanced and 10 on Enterprise. The change timeline, fix verification, agent readiness and AI bot visits are included on every plan.
+Each site has one competitor list: 1 on Free, 3 on Pro, 5 on Advanced and 10 on Enterprise. The "Extra visibility questions" add-on adds 5 competitors and 10 tracked questions per site. AI answers need at least one tracked question. The change timeline, fix verification, agent readiness and AI bot visits are included on every plan.
 
 MCP, the read API, Google Search Console data and a public status page are free on every plan. Write access (the MCP write tools and the REST write endpoints) and higher limits are available on request. To ask for them, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
