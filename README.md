@@ -180,7 +180,7 @@ MCP and the read API are free on every plan, and write access is included on Pro
 
 | Tool | What it returns | Example arguments |
 | --- | --- | --- |
-| `get_account` | Your account's limits, this month's usage and what this key may do | `{}` |
+| `get_account` | Your account's limits, today's and this month's usage, and what this key may do | `{}` |
 | `list_sites` | All sites in the account with state, health score and last check time | `{}` |
 | `get_site_status` | Uptime state, health score, 30-day score history, open findings by severity | `{"siteId":"SITE_ID"}` |
 | `get_verification` | Ownership verification status and instructions (DNS record, meta tag, file) | `{"siteId":"SITE_ID"}` |
@@ -300,13 +300,13 @@ Each site has one competitor list: 1 on Free, 3 on Pro, 5 on Advanced and 10 on 
 
 Content plans per month: 2 on Free, 10 on Pro, 30 on Advanced and 100 on Enterprise.
 
-Tracked keywords per site: 10 on Free, 50 on Pro, 200 on Advanced and 500 on Enterprise. They need a connected Google Search Console. Alerts about drops in AI answers are on every plan; the check for wrong facts is on Pro and above.
+Tracked keywords per site: 10 on Free, 50 on Pro, 200 on Advanced and 500 on Enterprise. More are available on request. They need a connected Google Search Console. Alerts about drops in AI answers are on every plan; the check for wrong facts is on Pro and above.
 
 The change timeline, fix verification, agent readiness and AI bot visits are included on every plan.
 
 MCP, the read API, Google Search Console data and a public status page are free on every plan. Write access (the MCP write tools and the REST write endpoints) is included on Pro and above; Free is read-only. Bigger plans and higher limits are available on request. To ask for them, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
-MCP applies the same limits as the dashboard. `get_account` returns the limits and usage of your account.
+MCP applies the same limits as the dashboard. `get_account` returns the limits and usage of your account and when daily and monthly usage renews.
 
 **Rate limits**
 
@@ -353,6 +353,7 @@ Found a security problem? Write to [info@radarward.com](mailto:info@radarward.co
 | `403 feature_locked` | The request needs a feature that is not enabled for your account. MCP itself is free on every plan | [Ask for the feature](#availability-and-limits) |
 | Any other `403` | The key or the account does not have access | Check the access of the key in the dashboard. If that does not help, write to [info@radarward.com](mailto:info@radarward.com) |
 | `405 method_not_allowed` | The endpoint accepts POST only | Use the Streamable HTTP transport |
+| Tool says that today's manual scan is used | Each site has 1 manual scan a day | Wait until the next day in your account's time zone. Scheduled scans continue |
 | `429 rate_limited` | Too many requests | Wait for the seconds given in `Retry-After` |
 | Tool says that the key can only read | The key is read-only | Check that your plan [includes write access](#availability-and-limits), then create a **Read and write** key |
 | Tool says that the person who created the key is no longer on the team | That person left the team or their account is closed | Create a new key from an active account |
