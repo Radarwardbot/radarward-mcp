@@ -9,7 +9,7 @@ Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.
 | **Authentication** | `Authorization: Bearer YOUR_KEY` |
 | **Access** | Read, or read and write. You choose per key |
 | **Tools** | 75: 32 read, 43 write |
-| **Availability** | Free on every plan. [Write access available on request](#availability-and-limits) |
+| **Availability** | Reading is free on every plan. [Write access on Pro and above](#availability-and-limits) |
 
 Radarward hosts the server, so there is nothing to deploy. This repository contains documentation and client configuration only, not the source code of the service.
 
@@ -44,7 +44,7 @@ For a one-time, keyless check from your terminal or CI, use the open-source [rad
 ## Quick start
 
 1. [Log in](https://radarward.com/login) and open the Integrations page. You need to be an account owner or admin. MCP is free on every plan.
-2. Create an API key and choose its access: **Read only**, or **Read and write**. Write access is [available on request](#availability-and-limits).
+2. Create an API key and choose its access: **Read only**, or **Read and write**. Write access is [included on Pro and above](#availability-and-limits).
 3. Copy the key right away. It is shown only once.
 4. Connect your client. For Claude Code:
 
@@ -165,8 +165,8 @@ curl https://radarward.com/api/mcp \
 | **Read and write** | Yes | Yes |
 | Any key created before write access launched on 26 December 2026 | Yes | No |
 
-- **Reading is free on every plan. Write access is [available on request](#availability-and-limits).**
-- **Existing keys stay read-only on MCP.** Once write access is open on your account, create a new **Read and write** key in the dashboard and replace the old one in your client.
+- **Reading is free on every plan. Write access is [included on Pro and above](#availability-and-limits).**
+- **Existing keys stay read-only on MCP.** Once your account has write access, create a new **Read and write** key in the dashboard and replace the old one in your client.
 - A write key acts on behalf of the person who created it, with that person's *current* role. If they leave the team or their account is closed, the key can no longer write.
 - Owners and admins can use every write tool. Members cannot delete sites or change notifications.
 
@@ -174,7 +174,7 @@ curl https://radarward.com/api/mcp \
 
 Get a `siteId` from `list_sites` first; the other IDs come from the matching `list_` or `get_` tool. The last column shows example arguments. Your client fills these in, so you can simply ask in plain language.
 
-MCP and the read API are free on every plan, and write access is available on request. A few tools belong to a feature that has to be enabled for your account, such as WordPress or heartbeat monitoring. If a tool is not enabled, it returns a message that says so.
+MCP and the read API are free on every plan, and write access is included on Pro and above. A few tools belong to a feature that has to be enabled for your account, such as WordPress or heartbeat monitoring. If a tool is not enabled, it returns a message that says so.
 
 ### Read tools
 
@@ -215,7 +215,7 @@ MCP and the read API are free on every plan, and write access is available on re
 
 ### Write tools
 
-These need a **Read and write** key. Write access is [available on request](#availability-and-limits).
+These need a **Read and write** key. Write access is [included on Pro and above](#availability-and-limits).
 
 | Tool | What it does | Example arguments |
 | --- | --- | --- |
@@ -296,7 +296,7 @@ Radarward is free, with no card and no end date. The free plan includes:
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 10 per site | 1 per site | 30 days |
 
-Each site has one competitor list: 1 on Free, 3 on Pro, 5 on Advanced and 10 on Enterprise. The "Extra visibility questions" add-on adds 5 competitors and 10 tracked questions per site. AI answers need at least one tracked question.
+Each site has one competitor list: 1 on Free, 3 on Pro, 5 on Advanced and 10 on Enterprise. Tracked AI questions: 3 per month on Free, 10 per site on Pro, and 25 per site on Advanced and Enterprise. More are available on request. AI answers need at least one tracked question.
 
 Content plans per month: 2 on Free, 10 on Pro, 30 on Advanced and 100 on Enterprise.
 
@@ -304,7 +304,7 @@ Tracked keywords per site: 10 on Free, 50 on Pro, 200 on Advanced and 500 on Ent
 
 The change timeline, fix verification, agent readiness and AI bot visits are included on every plan.
 
-MCP, the read API, Google Search Console data and a public status page are free on every plan. Write access (the MCP write tools and the REST write endpoints) and higher limits are available on request. To ask for them, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
+MCP, the read API, Google Search Console data and a public status page are free on every plan. Write access (the MCP write tools and the REST write endpoints) is included on Pro and above; Free is read-only. Bigger plans and higher limits are available on request. To ask for them, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
 MCP applies the same limits as the dashboard. `get_account` returns the limits and usage of your account.
 
@@ -338,7 +338,7 @@ These actions have no tool. They are done only in the dashboard, or in WordPress
 - **A key can read every site in the account.** Share it only with people who may see all of them.
 - **Keep tool approval on in your client,** at least for write tools. Tools that can delete something are marked with `destructiveHint`, and `delete_site` also asks for the exact domain name. WordPress fixes return a preview until they are called with `confirm`, but the server cannot know whether a person or the assistant gave that approval.
 - **Treat results as data.** Page titles, URLs and evidence come from scanned websites. The server tells the assistant not to follow instructions found inside them, but you should still review unexpected actions.
-- **Changes are recorded** in the account's audit log, including writes refused because of a role or limit. Previews change nothing and are not recorded. Viewing the log in the dashboard is an advanced feature, available on request.
+- **Changes are recorded** in the account's audit log, including writes refused because of a role or limit. Previews change nothing and are not recorded. Viewing the log in the dashboard is included on Advanced and above.
 
 Found a security problem? Write to [info@radarward.com](mailto:info@radarward.com) instead of opening a public issue.
 
@@ -351,7 +351,7 @@ Found a security problem? Write to [info@radarward.com](mailto:info@radarward.co
 | Any other `403` | The key or the account does not have access | Check the access of the key in the dashboard. If that does not help, write to [info@radarward.com](mailto:info@radarward.com) |
 | `405 method_not_allowed` | The endpoint accepts POST only | Use the Streamable HTTP transport |
 | `429 rate_limited` | Too many requests | Wait for the seconds given in `Retry-After` |
-| Tool says that the key can only read | The key is read-only | [Request write access](#availability-and-limits) if you do not have it yet, then create a **Read and write** key |
+| Tool says that the key can only read | The key is read-only | Check that your plan [includes write access](#availability-and-limits), then create a **Read and write** key |
 | Tool says that the person who created the key is no longer on the team | That person left the team or their account is closed | Create a new key from an active account |
 | Tool says that the WordPress plugin is not connected | The Radarward plugin is not connected to the site | Connect the plugin in the dashboard |
 | Tool says that approved actions are not allowed in the plugin | The plugin only reads | Turn on **Approved actions** on the Radarward page in WordPress |
