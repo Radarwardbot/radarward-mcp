@@ -8,7 +8,7 @@ Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.
 | **Transport** | Streamable HTTP (POST), stateless |
 | **Authentication** | `Authorization: Bearer YOUR_KEY` |
 | **Access** | Read, or read and write. You choose per key |
-| **Tools** | 72: 30 read, 42 write |
+| **Tools** | 75: 32 read, 43 write |
 | **Availability** | Free on every plan. [Write access available on request](#availability-and-limits) |
 
 Radarward hosts the server, so there is nothing to deploy. This repository contains documentation and client configuration only, not the source code of the service.
@@ -28,6 +28,8 @@ Radarward hosts the server, so there is nothing to deploy. This repository conta
 - **Security:** passive checks of HTTPS, security headers, cookies, email DNS records and known vulnerabilities. With the WordPress plugin or our PHP or Node.js agent, also hidden malicious files on your server
 - **Speed:** mobile speed score and Core Web Vitals
 - **AI search visibility:** AI crawler access, llms.txt, whether AI answers mention your brand and which competitors they name, and visits by AI bots from your server logs
+- **AI answer alerts:** questions where your brand disappeared or was overtaken since the previous answer, and statements in AI answers that your own pages contradict
+- **Google keywords:** average position, clicks and impressions for the searches you follow, from your own Search Console data. Nothing is estimated
 - **Competitors:** one list per site. Each competitor is compared on technical SEO, response time and uptime, and looked for in your AI answers
 - **Site memory:** a timeline of changes, issues, fixes and outages, fixes verified by a second read, and an agent readiness score
 - **Fix steps for your platform:** WordPress, Shopify, Webflow and Wix
@@ -56,6 +58,8 @@ Then ask:
 - "What should I fix first on example.com, and how?"
 - "Did we have any downtime in the last 30 days? What caused it?"
 - "What changed on the site before traffic dropped last week?"
+- "Which keywords moved this month, and what changed on the site around then?"
+- "Did an AI answer say anything about us that our site contradicts?"
 - "How do we compare with our competitors, and which checks do they pass that we don't?"
 - "Is anything blocking AI bots from reading the site?"
 - "I fixed the missing titles. Start a new scan." *(write key)*
@@ -191,6 +195,8 @@ MCP and the read API are free on every plan, and write access is available on re
 | `get_ai_access` | Which AI crawlers can read the site, llms.txt status and a ready llms.txt draft | `{"siteId":"SITE_ID"}` |
 | `get_ai_report` | A previously written AI report. `kind`: `summary`, `refresh`, `visibility`, `plan` | `{"siteId":"SITE_ID","kind":"summary"}` |
 | `get_ai_visibility` | Tracked questions, whether each answer names your brand, the competitors it names and in what order, brand ranking and cited sources | `{"siteId":"SITE_ID"}` |
+| `get_ai_alerts` | Questions where your brand disappeared, lost its citation or was overtaken since the previous answer, and statements your own pages contradict, with both quotes and a suggested fix. The status says when a fact check was skipped. See [limits](#availability-and-limits) | `{"siteId":"SITE_ID"}` |
+| `get_keyword_rankings` | Tracked keywords with average Google position, clicks and impressions for the last 14 days compared with the 14 days before, and other searches your site appears for. Add `keyword` for its daily history (`days`). A position Google hasn't reported is `null` | `{"siteId":"SITE_ID","keyword":"deck shoes","days":90}` |
 | `list_heartbeats` | Scheduled jobs being watched: status, last ping, next expected ping | `{"siteId":"SITE_ID"}` |
 | `list_competitors` | Your site next to its competitors: technical SEO score, response time, uptime and mentions in AI answers, the checks where a competitor is ahead, and competitors suggested from AI answers. Also changes on their tracked pages. A value that has not been measured is empty, not zero | `{"siteId":"SITE_ID"}` |
 | `get_change_timeline` | What happened to the site, newest first: changes, possible deploys, issues, fixes, outages and certificates. Filter by date, category, `minSeverity` or `search` | `{"siteId":"SITE_ID","from":"2026-12-01","minSeverity":"medium"}` |
@@ -229,11 +235,12 @@ These need a **Read and write** key. Write access is [available on request](#ava
 | `save_report_schedule` | Schedules reports. `period`: `daily`, `weekly`, `monthly`, `custom`; weekday 1 is Monday | `{"siteId":"SITE_ID","period":"weekly","weekdays":[1],"hour":9,"minute":0}` |
 | `change_report_schedule` | Pauses, resumes or deletes a schedule (`pause`, `resume`, `delete`) | `{"scheduleId":"SCHEDULE_ID","change":"pause"}` |
 | `update_email_notifications` | Email alerts, digest (`off`, `daily`, `weekly`), topics and recipients. Recipients must be team members; omitted fields stay as they are | `{"digest":"weekly","topics":["critical","outage"]}` |
-| `set_channel_topics` | Which topics go to a connected webhook or Telegram channel: `critical`, `outage`, `score`, `jobs`, `tags`, `competitors` | `{"channelId":"CHANNEL_ID","topics":["critical","outage"]}` |
+| `set_channel_topics` | Which topics go to a connected webhook or Telegram channel: `critical`, `outage`, `score`, `jobs`, `tags`, `competitors`, `aiDrop`, `aiFacts` | `{"channelId":"CHANNEL_ID","topics":["critical","outage"]}` |
 | `set_channel_enabled` | Turns a connected team channel on or off | `{"channelId":"CHANNEL_ID","enabled":false}` |
 | `send_test_notification` | Sends a test to email, or to the given channel | `{"channelId":"CHANNEL_ID"}` |
-| `create_ai_report` | Writes an AI report; uses the monthly AI quota. Same `kind` values as `get_ai_report` | `{"siteId":"SITE_ID","kind":"refresh"}` |
+| `create_ai_report` | Writes an AI report; uses the monthly AI quota. The content plan (`plan`) is on every plan, 2 a month on Free; topics backed by your Search Console searches are marked as evidence. Same `kind` values as `get_ai_report` | `{"siteId":"SITE_ID","kind":"refresh"}` |
 | `create_ai_guide` | Writes a site-specific fix guide for a finding; uses the monthly AI quota | `{"siteId":"SITE_ID","findingId":"FINDING_ID"}` |
+| `edit_tracked_keywords` | Adds keywords to follow in Google (`keywords`) or removes one (`keywordId`) | `{"siteId":"SITE_ID","action":"add","keywords":["deck shoes","sailing jacket"]}` |
 | `edit_ai_questions` | Adds (`question`) or removes (`questionId`) a tracked AI visibility question | `{"siteId":"SITE_ID","action":"add","question":"Which handmade vase shops are good?"}` |
 | `edit_ai_rivals` | Older name for `edit_competitors`, kept so existing setups keep working. Adds (`domain`, `name`) or removes (`rivalId`, the same value as `competitorId`) a competitor on the same list | `{"siteId":"SITE_ID","action":"add","domain":"competitor.example"}` |
 | `run_ai_visibility` | Asks the tracked questions now; uses your monthly visibility questions | `{"siteId":"SITE_ID"}` |
@@ -285,11 +292,15 @@ get_fix_status    {"siteId":"SITE_ID"}                              was the fix 
 
 Radarward is free, with no card and no end date. The free plan includes:
 
-| Sites | Crawl | Uptime check | AI visibility | Competitors | History |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 1 per site | 30 days |
+| Sites | Crawl | Uptime check | AI visibility | Keywords | Competitors | History |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | 500 pages per week | Every 5 minutes | 3 questions per month | 10 per site | 1 per site | 30 days |
 
-Each site has one competitor list: 1 on Free, 3 on Pro, 5 on Advanced and 10 on Enterprise. The "Extra visibility questions" add-on adds 5 competitors and 10 tracked questions per site. AI answers need at least one tracked question. The change timeline, fix verification, agent readiness and AI bot visits are included on every plan.
+Each site has one competitor list: 1 on Free, 3 on Pro, 5 on Advanced and 10 on Enterprise. The "Extra visibility questions" add-on adds 5 competitors and 10 tracked questions per site. AI answers need at least one tracked question.
+
+Tracked keywords per site: 10 on Free, 50 on Pro, 200 on Advanced and 500 on Enterprise. They need a connected Google Search Console. Alerts about drops in AI answers are on every plan; the check for wrong facts is on Pro and above.
+
+The change timeline, fix verification, agent readiness and AI bot visits are included on every plan.
 
 MCP, the read API, Google Search Console data and a public status page are free on every plan. Write access (the MCP write tools and the REST write endpoints) and higher limits are available on request. To ask for them, open a ticket in the support section of your [dashboard](https://radarward.com/login), or write to [info@radarward.com](mailto:info@radarward.com).
 
