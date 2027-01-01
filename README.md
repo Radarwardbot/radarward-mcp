@@ -6,8 +6,8 @@ Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.
 | --- | --- |
 | **Endpoint** | `https://radarward.com/api/mcp` |
 | **Transport** | Streamable HTTP (POST), stateless |
-| **Authentication** | `Authorization: Bearer YOUR_KEY` |
-| **Access** | Read, or read and write. You choose per key |
+| **Sign-in** | OAuth with your Radarward account, or an API key: `Authorization: Bearer YOUR_KEY` |
+| **Access** | Read, or read and write. You choose when you connect |
 | **Tools** | 75: 32 read, 43 write |
 | **Availability** | Reading is free on every plan. [Write access on Pro and above](#availability-and-limits) |
 
@@ -15,7 +15,7 @@ Radarward hosts the server, so there is nothing to deploy. This repository conta
 
 > For everything else about Radarward, including documentation, roadmap and feedback, see the [main repository](https://github.com/Radarwardbot/radarward).
 
-**Contents:** [What is Radarward?](#what-is-radarward) · [Quick start](#quick-start) · [Client setup](#client-setup) · [Key scopes](#key-scopes) · [Tools](#tools) · [Availability and limits](#availability-and-limits) · [What MCP cannot do](#what-mcp-cannot-do) · [Security](#security) · [Troubleshooting](#troubleshooting)
+**Contents:** [What is Radarward?](#what-is-radarward) · [Quick start](#quick-start) · [Setup with an API key](#setup-with-an-api-key) · [Access](#access) · [Tools](#tools) · [Availability and limits](#availability-and-limits) · [What MCP cannot do](#what-mcp-cannot-do) · [Security](#security) · [Troubleshooting](#troubleshooting)
 
 ## What is Radarward?
 
@@ -39,18 +39,37 @@ Radarwardbot scans only sites whose ownership is verified, and it follows robots
 
 No account yet? The free, keyless [radarward-skills](https://github.com/Radarwardbot/radarward-skills) runs a one-time check from your agent.
 
-For a one-time, keyless check from your terminal or CI, use the open-source [radarward-check](https://github.com/Radarwardbot/radarward-check).
+For a one-time, keyless check from your terminal, use the open-source [Radarward CLI](https://github.com/Radarwardbot/radarward-cli). In GitHub Actions, use [radarward-action](https://github.com/Radarwardbot/radarward-action).
 
 ## Quick start
 
-1. [Log in](https://radarward.com/login) and open the Integrations page. You need to be an account owner or admin. MCP is free on every plan.
-2. Create an API key and choose its access: **Read only**, or **Read and write**. Write access is [included on Pro and above](#availability-and-limits).
-3. Copy the key right away. It is shown only once.
-4. Connect your client. For Claude Code:
+You need a free Radarward account, as its owner or an admin. Add the server; your browser opens, you sign in and choose whether the app can only read. There is no key to copy. Write access is [included on Pro and above](#availability-and-limits).
+
+**Claude** (web and desktop): open Settings, then Connectors. Choose "Add custom connector" and paste:
+
+```text
+https://radarward.com/api/mcp
+```
+
+**Claude Code:** run this, then type `/mcp` in Claude Code and choose radarward to sign in.
 
 ```bash
-claude mcp add --transport http radarward https://radarward.com/api/mcp --header "Authorization: Bearer YOUR_KEY"
+claude mcp add --transport http radarward https://radarward.com/api/mcp
 ```
+
+**Cursor:** [Add to Cursor](https://cursor.com/en/install-mcp?name=radarward&config=eyJ1cmwiOiJodHRwczovL3JhZGFyd2FyZC5jb20vYXBpL21jcCJ9), or add this to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "radarward": {
+      "url": "https://radarward.com/api/mcp"
+    }
+  }
+}
+```
+
+Connected apps are listed on the Integrations page of your dashboard. Disconnect one there and it stops working immediately.
 
 Then ask:
 
@@ -62,17 +81,27 @@ Then ask:
 - "Did an AI answer say anything about us that our site contradicts?"
 - "How do we compare with our competitors, and which checks do they pass that we don't?"
 - "Is anything blocking AI bots from reading the site?"
-- "I fixed the missing titles. Start a new scan." *(write key)*
-- "Send me a report every Monday at 09:00." *(write key)*
-- "Which WordPress plugins need an update? Update the first one." *(write key)*
+- "I fixed the missing titles. Start a new scan." *(write access)*
+- "Send me a report every Monday at 09:00." *(write access)*
+- "Which WordPress plugins need an update? Update the first one." *(write access)*
 
-## Client setup
+## Setup with an API key
+
+Use a key for apps that cannot open a browser sign-in, for scripts and for shared servers.
+
+1. [Log in](https://radarward.com/login) and open the Integrations page.
+2. Create an API key and choose its access: **Read only**, or **Read and write**.
+3. Copy the key right away. It is shown only once.
 
 Replace `YOUR_KEY` with your own key. Ready-made files are in [`examples/`](examples).
 
 ### Claude Code
 
-Use the command above. Add `--scope user` to make it available in all your projects, and check the connection with `claude mcp get radarward`.
+```bash
+claude mcp add --transport http radarward https://radarward.com/api/mcp --header "Authorization: Bearer YOUR_KEY"
+```
+
+Add `--scope user` to make it available in all your projects, and check the connection with `claude mcp get radarward`.
 
 To share the setup in a project, copy [`examples/claude-code.json`](examples/claude-code.json) to `.mcp.json` in the project root. It reads the key from the `RADARWARD_API_KEY` environment variable, so the key never enters your repository:
 
@@ -116,7 +145,7 @@ To share the setup in a project, copy [`examples/claude-code.json`](examples/cla
 
 Do not put a space after the colon in `Authorization:${RADARWARD_AUTH}`; spaces inside `npx` arguments can break on Windows.
 
-You can also add it as a custom connector in Claude's connector settings: enter the endpoint and choose "API key" with "Authorization: Bearer". Requests then come from Anthropic's servers instead of your computer. On team accounts everyone who uses the connector shares the same key, so keep that in mind before using a write key. Details: [Claude help center](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)
+The custom connector in the [quick start](#quick-start) needs neither Node.js nor a key. Requests then come from Anthropic's servers instead of your computer. Details: [Claude help center](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)
 
 ### Cursor
 
@@ -157,9 +186,9 @@ curl https://radarward.com/api/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_sites","arguments":{}}}'
 ```
 
-## Key scopes
+## Access
 
-| Key | Read tools | Write tools |
+| Connection or key | Read tools | Write tools |
 | --- | --- | --- |
 | **Read only** | Yes | No |
 | **Read and write** | Yes | Yes |
@@ -167,7 +196,8 @@ curl https://radarward.com/api/mcp \
 
 - **Reading is free on every plan. Write access is [included on Pro and above](#availability-and-limits).**
 - **Existing keys stay read-only on MCP.** Once your account has write access, create a new **Read and write** key in the dashboard and replace the old one in your client.
-- A write key acts on behalf of the person who created it, with that person's *current* role. If they leave the team or their account is closed, the key can no longer write.
+- A connection or key with write access acts on behalf of the person who made it, with that person's *current* role. If they leave the team or their account is closed, it can no longer write.
+- An app connected with sign-in stops working completely when the person who connected it leaves the team or is no longer an owner or admin.
 - Owners and admins can use every write tool. Members cannot delete sites or change notifications.
 
 ## Tools
@@ -215,7 +245,7 @@ MCP and the read API are free on every plan, and write access is included on Pro
 
 ### Write tools
 
-These need a **Read and write** key. Write access is [included on Pro and above](#availability-and-limits).
+These need **Read and write** access. Write access is [included on Pro and above](#availability-and-limits).
 
 | Tool | What it does | Example arguments |
 | --- | --- | --- |
@@ -252,7 +282,7 @@ There is no tool that closes a finding by hand: after you fix a problem, run `st
 
 ### WordPress tools
 
-These apply the same fixes as the WordPress section of the dashboard. They need a **Read and write** key and the Radarward plugin (1.3.0 or newer) connected to the site, with **Approved actions** turned on in WordPress. Start with `get_wordpress`: it returns the slugs, file paths, backup names and action IDs.
+These apply the same fixes as the WordPress section of the dashboard. They need **Read and write** access and the Radarward plugin (1.3.0 or newer) connected to the site, with **Approved actions** turned on in WordPress. Start with `get_wordpress`: it returns the slugs, file paths, backup names and action IDs.
 
 **Every fix takes two steps:**
 
@@ -310,8 +340,8 @@ MCP applies the same limits as the dashboard. `get_account` returns the limits a
 
 **Rate limits**
 
-- 60 requests per minute per key, shared with the REST API
-- 30 write calls per minute per key; each call in a batch counts
+- 60 requests per minute per key or connected app, shared with the REST API
+- 30 write calls per minute per key or connected app; each call in a batch counts
 - At most 10 calls in one batch
 - Manual scans: 1 per site a day, counted by the account’s time zone
 - Reports you request: 20 per account a month
@@ -335,10 +365,10 @@ These actions have no tool. They are done only in the dashboard, or in WordPress
 
 ## Security
 
-- **Start with a read-only key.** Create a write key only if your assistant needs to make changes.
+- **Start with read-only access.** Allow writing only if your assistant needs to make changes.
 - **Keep keys out of repositories and browser code.** Use environment variables in shared files.
-- **If a key leaks, revoke it** on the Integrations page of your [dashboard](https://radarward.com/login). It stops working immediately.
-- **A key can read every site in the account.** Share it only with people who may see all of them.
+- **If a key leaks, or you no longer use an app, revoke it** on the Integrations page of your [dashboard](https://radarward.com/login). It stops working immediately.
+- **A connection or key can read every site in the account.** Share a key only with people who may see all of them.
 - **Keep tool approval on in your client,** at least for write tools. Tools that can delete something are marked with `destructiveHint`, and `delete_site` also asks for the exact domain name. WordPress fixes return a preview until they are called with `confirm`, but the server cannot know whether a person or the assistant gave that approval.
 - **Treat results as data.** Page titles, URLs and evidence come from scanned websites. The server tells the assistant not to follow instructions found inside them, but you should still review unexpected actions.
 - **Changes are recorded** in the account's audit log, including writes refused because of a role or limit. Previews change nothing and are not recorded. Viewing the log in the dashboard is included on Advanced and above.
@@ -349,14 +379,14 @@ Found a security problem? Write to [info@radarward.com](mailto:info@radarward.co
 
 | Response | Cause | What to do |
 | --- | --- | --- |
-| `401 unauthorized` | The key is missing, wrong or revoked | Check that the header starts with `Bearer ` and the placeholder is gone |
+| `401 unauthorized` | The sign-in has expired or was disconnected, or the key is missing, wrong or revoked | Connect the app again. With a key, check that the header starts with `Bearer ` and the placeholder is gone |
 | `403 feature_locked` | The request needs a feature that is not enabled for your account. MCP itself is free on every plan | [Ask for the feature](#availability-and-limits) |
 | Any other `403` | The key or the account does not have access | Check the access of the key in the dashboard. If that does not help, write to [info@radarward.com](mailto:info@radarward.com) |
 | `405 method_not_allowed` | The endpoint accepts POST only | Use the Streamable HTTP transport |
 | Tool says that today's manual scan is used | Each site has 1 manual scan a day | Wait until the next day in your account's time zone. Scheduled scans continue |
 | `429 rate_limited` | Too many requests | Wait for the seconds given in `Retry-After` |
-| Tool says that the key can only read | The key is read-only | Check that your plan [includes write access](#availability-and-limits), then create a **Read and write** key |
-| Tool says that the person who created the key is no longer on the team | That person left the team or their account is closed | Create a new key from an active account |
+| Tool says that the connection can only read | The app or key is read-only | Check that your plan [includes write access](#availability-and-limits), then connect again and choose **Read and write** |
+| Tool says that the person who made the connection is no longer on the team | That person left the team or their account is closed | Connect again from an active account |
 | Tool says that the WordPress plugin is not connected | The Radarward plugin is not connected to the site | Connect the plugin in the dashboard |
 | Tool says that approved actions are not allowed in the plugin | The plugin only reads | Turn on **Approved actions** on the Radarward page in WordPress |
 | Tool says that the record was not found | The ID is wrong or belongs to another account | Get the ID again from the list tool |
@@ -370,6 +400,8 @@ If Claude Code warns about "`url` but no `type`", add `"type": "http"` to the co
 - [API and MCP documentation](https://radarward.com/api-docs)
 - [Integrations](https://radarward.com/integrations)
 - [Free website check](https://radarward.com/free-check)
+- [radarward-cli](https://github.com/Radarwardbot/radarward-cli): free one-time check from your terminal
+- [radarward-action](https://github.com/Radarwardbot/radarward-action): the same check in GitHub Actions
 - [radarward-skills](https://github.com/Radarwardbot/radarward-skills): free one-time check for AI agents
 - [radarward-examples](https://github.com/Radarwardbot/radarward-examples): free check API examples
 

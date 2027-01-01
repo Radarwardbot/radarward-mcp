@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Radarwardbot/radarward",
+  "title": "Radarward",
+  "description": "Website monitoring: technical SEO, uptime, security, speed and AI visibility, with fixes.",
+  "version": "2.1.0",
+  "websiteUrl": "https://radarward.com/api-docs#mcp",
+  "repository": {
+    "url": "https://github.com/Radarwardbot/radarward-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://radarward.com/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://radarward.com/api/mcp"
+    }
+  ]
+}
