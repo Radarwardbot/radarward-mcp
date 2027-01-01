@@ -39,7 +39,7 @@ Radarwardbot scans only sites whose ownership is verified, and it follows robots
 
 No account yet? The free, keyless [radarward-skills](https://github.com/Radarwardbot/radarward-skills) runs a one-time check from your agent.
 
-For a one-time, keyless check from your terminal, use the open-source [Radarward CLI](https://github.com/Radarwardbot/radarward-cli). In GitHub Actions, use [radarward-action](https://github.com/Radarwardbot/radarward-action), also on [GitHub Marketplace](https://github.com/marketplace/actions/radarward-site-check).
+For a one-time, keyless check from your terminal, use the open-source [Radarward CLI](https://github.com/Radarwardbot/radarward-cli): `npx radarward example.com`. In GitHub Actions, use [radarward-action](https://github.com/Radarwardbot/radarward-action), also on [GitHub Marketplace](https://github.com/marketplace/actions/radarward-site-check).
 
 ## Quick start
 
@@ -212,7 +212,7 @@ MCP and the read API are free on every plan, and write access is included on Pro
 | --- | --- | --- |
 | `get_account` | Your account's limits, today's and this month's usage, and what this key may do | `{}` |
 | `list_sites` | All sites in the account with state, health score and last check time | `{}` |
-| `get_site_status` | Uptime state, health score, 30-day score history, open findings by severity | `{"siteId":"SITE_ID"}` |
+| `get_site_status` | Uptime state, health score, 30-day score history, open findings by severity, redirect scope, and whether the public status page is on, with its address | `{"siteId":"SITE_ID"}` |
 | `get_verification` | Ownership verification status and instructions (DNS record, meta tag, file) | `{"siteId":"SITE_ID"}` |
 | `list_scans` | Recent scans, whether one is running, and why the score changed | `{"siteId":"SITE_ID"}` |
 | `get_action_plan` | Most important open issues in priority order, with score impact and a ready fix | `{"siteId":"SITE_ID","limit":5}` |
@@ -239,7 +239,7 @@ MCP and the read API are free on every plan, and write access is included on Pro
 | `list_reports` | Prepared reports, newest first | `{"page":1}` |
 | `get_report` | The data of one report and its dashboard address | `{"reportId":"REPORT_ID"}` |
 | `list_report_schedules` | Report schedules and the next delivery | `{}` |
-| `get_notification_settings` | Email settings, digest frequency, topics and connected team channels | `{}` |
+| `get_notification_settings` | Email settings, digest frequency, topics, connected team channels with their IDs, and which channel types you can connect | `{}` |
 | `get_wordpress` | Plugin connection, waiting updates, suspicious files, backups, firewall and the history of fixes | `{"siteId":"SITE_ID"}` |
 | `list_prospect_audits` | Pre-reports prepared for prospective clients; pass `auditId` to read one | `{}` |
 
@@ -255,9 +255,9 @@ These need **Read and write** access. Write access is [included on Pro and above
 | `start_scan` | Starts a full scan of a verified site | `{"siteId":"SITE_ID"}` |
 | `set_finding_status` | Ignores a finding (`ignored`) or reopens it (`open`) | `{"siteId":"SITE_ID","findingId":"FINDING_ID","status":"ignored"}` |
 | `set_content_check` | Text that must, or must not, appear on the page during uptime checks. Empty text removes the rule | `{"siteId":"SITE_ID","expectedText":"Add to cart","forbiddenText":""}` |
-| `set_status_page` | Turns the public status page on or off | `{"siteId":"SITE_ID","enabled":true}` |
+| `set_status_page` | Turns the public status page on or off. Turning it on again creates a new address. Read the current state with `get_site_status` | `{"siteId":"SITE_ID","enabled":true}` |
 | `set_site_revenue` | The monthly revenue figure used to estimate the cost of downtime. `null` clears it | `{"siteId":"SITE_ID","monthlyRevenue":10000}` |
-| `set_redirect_scope` | Which redirects scans follow: `host`, `subdomains`, `registrable_domain` | `{"siteId":"SITE_ID","redirectScope":"subdomains"}` |
+| `set_redirect_scope` | Which redirects scans follow: `host`, `subdomains`, `registrable_domain`. Read the current value with `get_site_status` | `{"siteId":"SITE_ID","redirectScope":"subdomains"}` |
 | `save_heartbeat` | Adds or edits a scheduled job monitor and returns its ping URL. Use `periodMinutes` or `cron`, not both | `{"siteId":"SITE_ID","name":"Nightly backup","cron":"0 3 * * *","graceMinutes":30}` |
 | `delete_heartbeat` | Deletes a job monitor; its ping URL stops working | `{"siteId":"SITE_ID","heartbeatId":"HEARTBEAT_ID"}` |
 | `edit_competitors` | Adds a competitor by domain or page address (`url`) or removes one (`competitorId`). The site has one list, used for the comparison and for AI answers. The first comparison is ready within a few minutes. See [limits](#availability-and-limits) | `{"siteId":"SITE_ID","action":"add","url":"https://competitor.example"}` |
@@ -389,6 +389,9 @@ Found a security problem? Write to [info@radarward.com](mailto:info@radarward.co
 | Tool says that the person who made the connection is no longer on the team | That person left the team or their account is closed | Connect again from an active account |
 | Tool says that the WordPress plugin is not connected | The Radarward plugin is not connected to the site | Connect the plugin in the dashboard |
 | Tool says that approved actions are not allowed in the plugin | The plugin only reads | Turn on **Approved actions** on the Radarward page in WordPress |
+| Tool says to verify ownership of a site first | The site it names isn't verified yet | Get the steps with `get_verification`, then run `check_verification` |
+| Tool says that no team channel is connected, or that there is no channel with this ID | The channel ID is wrong, or nothing is connected yet | Use one of the IDs in the message, or connect Telegram or a webhook at the address it gives. Email has no channel ID; use `update_email_notifications` |
+| Tool says that there is no WordPress action with this ID | The action ID is wrong or belongs to another site | Get the ID from the actions list in `get_wordpress` |
 | Tool says that the record was not found | The ID is wrong or belongs to another account | Get the ID again from the list tool |
 
 If Claude Code warns about "`url` but no `type`", add `"type": "http"` to the configuration.
