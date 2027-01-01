@@ -11,7 +11,7 @@ Connect Claude, Cursor and other AI assistants to [Radarward](https://radarward.
 | **Tools** | 75: 32 read, 43 write |
 | **Availability** | Reading is free on every plan. [Write access on Pro and above](#availability-and-limits) |
 
-Radarward hosts the server, so there is nothing to deploy. This repository contains documentation and client configuration only, not the source code of the service.
+Radarward hosts the server, so there is nothing to deploy. This repository contains documentation and client configuration only, not the source code of the service. The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.Radarwardbot) as `io.github.Radarwardbot/radarward`.
 
 > For everything else about Radarward, including documentation, roadmap and feedback, see the [main repository](https://github.com/Radarwardbot/radarward).
 
@@ -39,7 +39,7 @@ Radarwardbot scans only sites whose ownership is verified, and it follows robots
 
 No account yet? The free, keyless [radarward-skills](https://github.com/Radarwardbot/radarward-skills) runs a one-time check from your agent.
 
-For a one-time, keyless check from your terminal, use the open-source [Radarward CLI](https://github.com/Radarwardbot/radarward-cli). In GitHub Actions, use [radarward-action](https://github.com/Radarwardbot/radarward-action).
+For a one-time, keyless check from your terminal, use the open-source [Radarward CLI](https://github.com/Radarwardbot/radarward-cli). In GitHub Actions, use [radarward-action](https://github.com/Radarwardbot/radarward-action), also on [GitHub Marketplace](https://github.com/marketplace/actions/radarward-site-check).
 
 ## Quick start
 
@@ -373,7 +373,7 @@ These actions have no tool. They are done only in the dashboard, or in WordPress
 - **Treat results as data.** Page titles, URLs and evidence come from scanned websites. The server tells the assistant not to follow instructions found inside them, but you should still review unexpected actions.
 - **Changes are recorded** in the account's audit log, including writes refused because of a role or limit. Previews change nothing and are not recorded. Viewing the log in the dashboard is included on Advanced and above.
 
-Found a security problem? Write to [info@radarward.com](mailto:info@radarward.com) instead of opening a public issue.
+Found a security problem? Write to [info@radarward.com](mailto:info@radarward.com) instead of opening a public issue. See the [security policy](https://github.com/Radarwardbot/radarward/blob/main/SECURITY.md).
 
 ## Troubleshooting
 
@@ -397,6 +397,7 @@ If Claude Code warns about "`url` but no `type`", add `"type": "http"` to the co
 
 - [radarward.com](https://radarward.com)
 - [radarward](https://github.com/Radarwardbot/radarward): documentation, roadmap and feedback
+- [Get started in 2 minutes](https://radarward.com/api-docs#quickstart)
 - [API and MCP documentation](https://radarward.com/api-docs)
 - [Integrations](https://radarward.com/integrations)
 - [Free website check](https://radarward.com/free-check)
